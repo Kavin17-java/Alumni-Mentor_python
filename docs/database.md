@@ -1,8 +1,27 @@
-# Database contribution
+# Database Contribution
 
-- Actual member name: fill in
-- Files changed: review Git diff
-- AI prompt used: record the actual request
-- Code reviewed and changes made: fill in after checking
-- Tests run and observed output: fill in
-- Pull request and peer review links: fill in
+**Team Member:** Kathyayini Ravikumar  
+**Branch:** feature/database
+
+## Tools Used
+Python, SQLite, SQL, pytest and GitHub.
+
+## Files Developed
+- db.py
+- schema.sql
+- seed.py
+- tests/test_db.py
+- docs/database.md
+
+## Work Completed
+- Created users, alumni profiles and mentorship request tables.
+- Implemented data storage and retrieval.
+- Alumni search and filtering.
+- Consent-based alumni profiles.
+- Keyword-based mentor matching.
+- Mentorship request tracking.
+- Participation reports.
+- Input validation and exception handling.
+
+## Testing
+Database functionality was tested using pytest. All three database tests passed successfully
