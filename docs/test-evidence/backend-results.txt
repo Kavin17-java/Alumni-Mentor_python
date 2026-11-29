@@ -1,0 +1,11 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0 -- /Users/kavin/Documents/College/Alumni-Mentor_python/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/kavin/Documents/College/Alumni-Mentor_python
+collecting ... collected 3 items
+
+tests/test_routes.py::test_auth PASSED                                   [ 33%]
+tests/test_routes.py::test_registration_validation PASSED                [ 66%]
+tests/test_routes.py::test_request_validation PASSED                     [100%]
+
+============================== 3 passed in 0.71s ===============================
