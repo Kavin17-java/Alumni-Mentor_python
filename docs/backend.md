@@ -1,8 +1,26 @@
-# Backend contribution
+# Backend Contribution
 
-- Actual member name: fill in
-- Files changed: review Git diff
-- AI prompt used: record the actual request
-- Code reviewed and changes made: fill in after checking
-- Tests run and observed output: fill in
-- Pull request and peer review links: fill in
+Team Member:Kavin R  
+Branch: feature/backend
+
+## Tools Used
+Python, Flask, SQLite, pytest and GitHub.
+
+## Files Developed
+- routes.py
+- tests/test_routes.py
+- docs/backend.md
+
+## Work Completed
+- User registration and login
+- Input validation
+- Alumni search and filtering
+- Mentorship request management
+- Exception handling
+
+## Testing
+Backend test cases were created using pytest. GitHub Actions checks passed successfully.
+The generated code was checked using pytest.
+
+## GitHub Collaboration
+Created a separate backend branch, committed and pushed changes, and created Pull Request.
