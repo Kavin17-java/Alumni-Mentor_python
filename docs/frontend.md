@@ -1,8 +1,32 @@
-# Frontend contribution
+# Frontend Contribution
 
-- Actual member name: fill in
-- Files changed: review Git diff
-- AI prompt used: record the actual request
-- Code reviewed and changes made: fill in after checking
-- Tests run and observed output: fill in
-- Pull request and peer review links: fill in
+**Team Member:** Karthikeyini
+**Branch:** feature/frontend
+
+## Tools Used
+HTML, CSS, Flask, pytest and GitHub.
+
+## Files Developed
+- templates/
+- static/style.css
+- tests/test_frontend.py
+- docs/frontend.md
+
+## Work Completed
+- Homepage design
+- Login and registration pages
+- Alumni directory and search interface
+- Alumni profile page
+- Mentorship request interface
+- Participation reports
+- Website styling and navigation
+
+## Testing
+Frontend test cases were created using pytest. GitHub Actions checks passed successfully, and testing results were recorded.
+
+
+## GitHub Collaboration
+Created a separate frontend branch, committed and pushed changes, and received peer approval through a pull request.
+
+## Next Step
+Integrate the frontend with the backend and database, perform final testing and deploy the website.
