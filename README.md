@@ -49,7 +49,7 @@ These are the features implemented across the individual project branches. Full 
 | Team member | GitHub username | Branch | Responsibility |
 | --- | --- | --- | --- |
 | Kathyayini Ravikumar | `kathyayini2101-pro` | `feature/database` | SQLite schema, database operations, sample data and database tests |
-| Frontend team member | `kar20thiv-creator` | `feature/frontend` | HTML templates, CSS, page layout and frontend tests |
+| Karthikeyini | `kar20thiv-creator` | `feature/frontend` | HTML templates, CSS, page layout and frontend tests |
 | Kavin R | `Kavin17-java` | `feature/backend` | Flask routes, authentication, form validation, mentorship workflow and backend tests |
 
 Detailed contributions: [Database](docs/database.md), [Backend](docs/backend.md), [Frontend](docs/frontend.md).
