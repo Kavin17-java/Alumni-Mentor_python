@@ -8,6 +8,7 @@ from admin import register_admin
 import click
 from werkzeug.security import generate_password_hash
 from profiles import identity, password_valid, SECTIONS, COLLECTIONS, MENTORSHIP_AREAS
+from mentorship import PURPOSES, REJECTION_REASONS
 
 
 def create_app(config=None, store=None):
@@ -32,7 +33,8 @@ def create_app(config=None, store=None):
         valid = user and user.get('active', 1) and session.get('session_version', 0) == user.get('session_version', 0)
         safe_user = {k: user[k] for k in ('id', 'name', 'role')} if valid else None
         return {'csrf_token': session['csrf_token'], 'current_user': safe_user,
-                'sections': SECTIONS, 'collections': COLLECTIONS, 'mentorship_areas': MENTORSHIP_AREAS}
+                'sections': SECTIONS, 'collections': COLLECTIONS, 'mentorship_areas': MENTORSHIP_AREAS,
+                'mentorship_purposes': PURPOSES, 'rejection_reasons': REJECTION_REASONS}
 
     @app.before_request
     def verify_csrf():

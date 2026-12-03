@@ -1,0 +1,18 @@
+<dialog class="mentorship-dialog response-dialog" id="response-dialog" aria-labelledby="response-title">
+  <div class="modal-header"><span class="modal-symbol">{{ icon('message') }}</span><button class="icon-button" type="button" data-close-response aria-label="Close response">{{ icon('close') }}</button></div>
+  <h2 id="response-title">Accept mentorship request</h2><p class="muted" data-response-student></p>
+  <form method="post" data-response-form><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="status"><input type="hidden" name="add_contacts" value="0">
+    <div data-accept-fields>
+      <p class="sharing-notice">{{ icon('shield') }}The selected contact details will only be shared with the student whose request you are accepting. Enter the details you choose to share.</p>
+      <fieldset><legend>How would you like to connect?</legend><p class="muted">Select at least one method and enter the contact details you choose to share.</p>
+      {% for method,label,type,placeholder in [('email','Email','email','mentor@example.com'),('whatsapp','WhatsApp','tel','+91 9876543210'),('linkedin','LinkedIn','url','https://www.linkedin.com/in/your-profile')] %}
+      <label class="method-choice"><input type="checkbox" name="methods" value="{{ method }}" data-contact-method="{{ method }}">{{ label }}</label>
+      <div data-contact-field="{{ method }}" hidden><label for="shared-{{ method }}">{{ label }} {{ 'number with country code' if method == 'whatsapp' else 'address' if method == 'email' else 'profile URL' }}</label><input id="shared-{{ method }}" name="shared_{{ method }}" type="{{ type }}" placeholder="{{ placeholder }}" maxlength="{{ 254 if method == 'email' else 30 if method == 'whatsapp' else 500 }}" autocomplete="off" disabled></div>
+      {% endfor %}</fieldset>
+      <label for="acceptance-message">Message to the student <span class="muted">(optional)</span></label><textarea id="acceptance-message" name="acceptance_message" rows="3" maxlength="1000"></textarea>
+    </div>
+    <div data-reject-fields hidden><p class="muted">Confirm that you would like to decline this request.</p><label for="rejection-reason">Reason <span class="muted">(optional)</span></label><select id="rejection-reason" name="rejection_reason"><option value="">Prefer not to specify</option>{% for reason in rejection_reasons %}<option>{{ reason }}</option>{% endfor %}</select><label for="rejection-message">Message to the student <span class="muted">(optional)</span></label><textarea id="rejection-message" name="rejection_message" rows="3" maxlength="1000"></textarea></div>
+    <p class="modal-feedback" role="status" data-response-feedback></p>
+    <div class="modal-actions"><button class="net-button secondary" type="button" data-close-response>Cancel</button><button class="net-button" type="submit" data-confirm-response>Confirm Acceptance</button></div>
+  </form>
+</dialog>

@@ -40,7 +40,8 @@ def test_apply_fills_missing_only_and_preserves_users_status_and_history(legacy_
     ravi = store.get_user_by_email('ravi@example.com')['id']
     student = store.get_user_by_email('student@example.com')['id']
     request = store.create_request(student, ravi, 'Original mentorship history')
-    store.update_request_status(request, ravi, 'accepted')
+    with store.connection() as conn:
+        conn.execute("UPDATE mentorship_requests SET status='accepted' WHERE id=?", (request,))
     store.update_profile(asha, {'biography':'My edited biography', 'company':'My chosen company',
         'department':'My department','experience_years':0,'skills':['Custom skill'],
         'certifications':[{'title':'My certificate','description':''}],
@@ -72,8 +73,9 @@ def test_apply_fills_missing_only_and_preserves_users_status_and_history(legacy_
     assert snapshot(store,'alumni_profiles') == first_profiles
 
 
+@pytest.mark.parametrize('refresh_generated', [False, True])
 @pytest.mark.parametrize('difference', ['name','password','role','industry','batch','email'])
-def test_manually_created_or_ambiguous_accounts_are_skipped(tmp_path,difference):
+def test_manually_created_or_ambiguous_accounts_are_skipped(tmp_path,difference,refresh_generated):
     store = SQLiteStore(tmp_path / 'manual.db')
     store.init_db()
     name, email, role, password = 'Asha Kumar','asha@example.com','alumni','DemoPass123'
@@ -86,7 +88,7 @@ def test_manually_created_or_ambiguous_accounts_are_skipped(tmp_path,difference)
         store.update_profile(user, {'industry':'Finance' if difference == 'industry' else 'Technology',
                                    'graduation_year':2020 if difference == 'batch' else 2022})
     before_users, before_profiles = snapshot(store,'users'),snapshot(store,'alumni_profiles')
-    assert enhance(store.path,apply=True)['changes'] == []
+    assert enhance(store.path,apply=True,refresh_generated=refresh_generated)['changes'] == []
     assert snapshot(store,'users') == before_users
     assert snapshot(store,'alumni_profiles') == before_profiles
 
@@ -154,3 +156,67 @@ def test_examples_are_varied_complete_and_contain_no_invented_linkedin_accounts(
             assert profile[field]
         assert profile['portfolio'].startswith('https://example.com/demo/')
         assert not {'linkedin','github','password_hash','email','name','active'} & profile.keys()
+
+
+@pytest.mark.parametrize('source', ['enhancer', 'expanded_seed'])
+def test_refresh_replaces_only_exact_generated_fields_and_preserves_history(legacy_demo, source):
+    from demo_profile_legacy import legacy_professional_example, legacy_expanded_profile
+    store = legacy_demo
+    record = SEED_ALUMNI[0]
+    mentor = store.get_user_by_email(record[1])['id']
+    student = store.get_user_by_email('student@example.com')['id']
+    generated = (legacy_professional_example if source == 'enhancer' else legacy_expanded_profile)(record)
+    store.update_profile(mentor, generated)
+    edited_work = [{**generated['work_experience'][0], 'description': 'My own employment description.'}]
+    store.update_profile(mentor, {'work_experience': edited_work, 'skills': ['Authored skill'],
+                                 'linkedin': 'https://www.linkedin.com/in/authored-profile', 'custom_note': 'Keep this'})
+    request = store.create_request(student, mentor, 'Preserve my request', 'Career Guidance')
+    store.update_request_status(request, mentor, 'accepted', methods=['email'], shared_email='mentor-contact@example.com',
+                                acceptance_message='Preserve my response')
+    manual = store.create_alumni({'name':'Manual Mentor', 'email':'manual@example.com', **generated},
+                                 generate_password_hash('DemoPass123'))
+    before_users, before_requests = snapshot(store, 'users'), snapshot(store, 'mentorship_requests')
+    manual_before = store.get_profile(manual)
+    before_bytes = store.path.read_bytes()
+    preview = enhance(store.path, refresh_generated=True)
+    assert store.path.read_bytes() == before_bytes
+    assert 'biography' in next(item['fields'] for item in preview['changes'] if item['name'] == 'Asha Kumar')
+    enhance(store.path, apply=True, refresh_generated=True)
+    profile = store.get_profile(mentor)
+    updated = professional_example(record)
+    for field in ('biography', 'company', 'career_summary', 'qualifications', 'certifications', 'achievements', 'projects', 'links'):
+        assert profile[field] == updated[field]
+    assert profile['work_experience'] == edited_work and profile['skills'] == ['Authored skill']
+    assert profile['linkedin'] == 'https://www.linkedin.com/in/authored-profile'
+    assert profile['custom_note'] == 'Keep this'
+    assert store.get_profile(manual) == manual_before
+    assert snapshot(store, 'users') == before_users
+    assert snapshot(store, 'mentorship_requests') == before_requests
+    assert enhance(store.path, apply=True, refresh_generated=True)['changes'] == []
+
+
+def test_refresh_flag_defaults_to_preview_and_preserves_authored_descriptions(legacy_demo, capsys):
+    from demo_profile_legacy import legacy_professional_example
+    store = legacy_demo
+    mentor = store.get_user_by_email('asha@example.com')['id']
+    store.update_profile(mentor, legacy_professional_example(SEED_ALUMNI[0]))
+    store.update_profile(mentor, {'biography':'My own biography', 'company':'My chosen employer',
+                                 'projects':[{'title':'My project','description':'Keep my work'}]})
+    before = snapshot(store,'alumni_profiles')
+    assert main(['--database',str(store.path),'--refresh-generated']) == 0
+    assert 'Preview only' in capsys.readouterr().out
+    assert snapshot(store,'alumni_profiles') == before
+    assert main(['--database',str(store.path),'--refresh-generated','--apply']) == 0
+    profile = store.get_profile(mentor)
+    assert profile['biography'] == 'My own biography' and profile['company'] == 'My chosen employer'
+    assert profile['projects'] == [{'title':'My project','description':'Keep my work'}]
+
+
+def test_generated_descriptions_are_professional_without_per_profile_disclaimers():
+    for record in SEED_ALUMNI:
+        profile = professional_example(record)
+        text = ' '.join(str(profile[field]) for field in ('company','biography','career_summary','qualifications','current_description'))
+        for field in ('work_experience','certifications','achievements','projects','links'):
+            text += ' '.join(str(value) for row in profile[field] for key,value in row.items() if key != 'url')
+        for phrase in ('fictional','example company','example graduate','sample professional','demonstration alumnus'):
+            assert phrase not in text.lower()

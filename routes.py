@@ -2,6 +2,7 @@ from datetime import date
 from flask import render_template, request, redirect, flash, session, abort, jsonify, url_for
 from werkzeug.security import generate_password_hash, check_password_hash
 from profiles import identity, password_valid, validate_section, raw_section, SECTIONS, public_profile
+from mentorship import PURPOSES
 
 
 def register_routes(app, store):
@@ -103,7 +104,7 @@ def register_routes(app, store):
             try:
                 store.update_profile(user['id'], validate_section(request.form, section))
                 flash('Profile saved.')
-                return redirect('/profile?section=' + section)
+                return redirect('/profile?section=' + section + '#profile-sections')
             except ValueError as exc:
                 flash(str(exc), 'error')
                 profile_data.update(raw_section(request.form, section))
@@ -118,7 +119,10 @@ def register_routes(app, store):
             message = request.form.get('message','').strip()
             if not 1<=len(message)<=500:
                 raise ValueError('Message must be 1–500 characters.')
-            store.create_request(user['id'],alumni_id,message)
+            purpose = request.form.get('purpose', '').strip()
+            if purpose not in PURPOSES:
+                raise ValueError('Choose a purpose of mentorship.')
+            store.create_request(user['id'],alumni_id,message,purpose)
             if async_request:
                 return jsonify(message='Mentoring request sent.',status='pending',alumni_id=alumni_id,requests_url=url_for('requests_page')),201
             flash('Mentoring request sent.')
@@ -131,13 +135,25 @@ def register_routes(app, store):
     @app.get('/requests')
     def requests_page():
         user = require_user()
-        return render_template('requests.html',requests=store.list_requests(user['id']))
+        if user['role'] == 'admin':
+            return redirect('/admin/requests')
+        items = store.list_requests(user['id'])
+        profiles = {item['alumni_id']: public_profile(store.get_profile(item['alumni_id']) or
+                    {'id': item['alumni_id'], 'name': item['alumni_name']}) for item in items}
+        counts = {key: sum(item['status'] == key for item in items) for key in ('pending', 'accepted', 'rejected')}
+        response = app.make_response(render_template('requests.html',requests=items,profiles=profiles,counts=counts))
+        response.headers['Cache-Control'] = 'no-store'
+        return response
 
     @app.post('/requests/<int:request_id>/status')
     def status(request_id):
         user = require_user('alumni')
         try:
-            store.update_request_status(request_id,user['id'],request.form.get('status',''))
+            store.update_request_status(request_id,user['id'],request.form.get('status',''),
+                methods=request.form.getlist('methods'),
+                add_contacts=request.form.get('add_contacts') == '1',
+                **{key: request.form.get(key, '') for key in ('shared_email', 'shared_whatsapp', 'shared_linkedin',
+                    'acceptance_message', 'rejection_reason', 'rejection_message')})
             flash('Request updated.')
         except ValueError as exc:
             flash(str(exc))

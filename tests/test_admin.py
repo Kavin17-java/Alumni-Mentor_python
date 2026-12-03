@@ -234,7 +234,7 @@ def test_filters_monitoring_csv_and_request_ownership(system):
     assert admin.post(f'/requests/{request_id}/status',data={'status':'accepted'}).status_code == 403
     assert store.list_requests(ids['student'])[0]['status'] == 'pending'
     alumni = login(app, 'alumni')
-    assert alumni.post(f'/requests/{request_id}/status',data={'status':'accepted'}).status_code == 302
+    assert alumni.post(f'/requests/{request_id}/status',data={'status':'accepted','methods':'email','shared_email':'chosen@example.com'}).status_code == 302
     assert store.admin_analytics()['accepted'] == 1
     store.update_profile(ids['alumni'], {'industry':'=FORMULA()'})
     response = admin.get('/admin/reports/export.csv')
@@ -300,7 +300,9 @@ def test_repeatable_migration_preserves_original_data_and_foreign_keys(tmp_path)
     assert store.get_profile(9)['expertise'] == 'Python'
     assert store.get_user(12)['active'] == 0
     assert store.list_requests(4)[0] == {'id':17,'student_id':4,'alumni_id':9,'message':'Original request',
-        'status':'accepted','created_at':'2025-01-01','student_name':'Student','alumni_name':'Mentor'}
+        'status':'accepted','created_at':'2025-01-01','student_name':'Student','alumni_name':'Mentor',
+        'student_department':'','student_batch':None,'purpose':'','acceptance_message':'','shared_methods':'',
+        'shared_email':'','shared_whatsapp':'','shared_linkedin':'','rejection_reason':'','rejection_message':'','responded_at':None}
     admin_id = store.create_user('Admin','a@example.com','new-hash','admin')
     store.set_active(12,1)
     store.init_db()
@@ -309,7 +311,7 @@ def test_repeatable_migration_preserves_original_data_and_foreign_keys(tmp_path)
     with store.connection() as conn:
         assert conn.execute('PRAGMA foreign_key_check').fetchall() == []
         assert conn.execute('PRAGMA foreign_keys').fetchone()[0] == 1
-        assert conn.execute('PRAGMA user_version').fetchone()[0] == 2
+        assert conn.execute('PRAGMA user_version').fetchone()[0] == 3
         with pytest.raises(sqlite3.IntegrityError):
             conn.execute("INSERT INTO mentorship_requests(student_id,alumni_id,message) VALUES(999,9,'Invalid')")
 

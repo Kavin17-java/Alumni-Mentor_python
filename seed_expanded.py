@@ -1,9 +1,9 @@
 """Populate a demo database with fictional student and alumni accounts."""
 import os
 from pathlib import Path
-from datetime import date
 from werkzeug.security import generate_password_hash
 from db import SQLiteStore
+from demo_profiles import SEED_ALUMNI, professional_example
 
 
 def seed():
@@ -45,40 +45,8 @@ def seed():
         user_id = store.create_user(name, email, generate_password_hash('DemoPass123'), 'alumni')
         created_ids.add(user_id)
         store.save_profile(user_id, industry, expertise, job, year, consent)
-        skills = [skill.strip() for skill in expertise.split(',')]
-        specialisms = {
-            'Technology': ('Product engineering', 'Builds reliable web platforms and enjoys making complex technical ideas approachable.', 'Git, Docker, VS Code'),
-            'Finance': ('Financial analytics', 'Turns financial information into clear, practical decisions for growing teams.', 'Excel, Power BI, SQL'),
-            'Healthcare': ('Healthcare technology', 'Connects technology and healthcare through thoughtful, evidence-led digital solutions.', 'Python, SQL, Figma'),
-            'Management': ('People and delivery', 'Helps collaborative teams plan meaningful work and deliver useful products.', 'Jira, Notion, Excel'),
-            'Data Science': ('Applied data science', 'Develops useful analytical models and communicates the story behind the data.', 'Jupyter, pandas, Git'),
-            'Cybersecurity': ('Security engineering', 'Helps teams understand risk and build security into their everyday engineering work.', 'Linux, Wireshark, Git'),
-        }
-        focus, summary, tools = specialisms[industry]
-        years = max(0, date.today().year - year)
-        store.update_profile(user_id, {
-            'company': 'Example ' + industry + ' Labs',
-            'department': 'Information Technology' if industry != 'Management' else 'Business Studies',
-            'university': 'Shiv Nadar University Chennai', 'degree': 'B.Tech',
-            'qualifications': 'Completed a fictional professional development programme in ' + focus.lower() + '.',
-            'education_accomplishments': 'Built an interdisciplinary capstone project and volunteered as a peer learning mentor.',
-            'location': 'Chennai, India', 'experience_years': years,
-            'biography': f"{name} is a fictional demonstration alumnus working in {industry.lower()}. {summary} They enjoy helping students connect classroom learning with real professional challenges, prepare for interviews, and choose a career direction with confidence.",
-            'career_summary': f"Started as a graduate trainee, developed hands-on experience in {focus.lower()}, and now works as a {job.lower()} at Example {industry} Labs. All organizations and accomplishments in this profile are fictional demonstration data.",
-            'skills': skills, 'tools': tools,
-            'current_start_year': min(year + 1, date.today().year),
-            'work_location': 'Chennai, India',
-            'current_description': f"Collaborates with a small team on {focus.lower()} projects. Contributes to practical delivery, documents decisions, and supports early-career colleagues through shared learning sessions.",
-            'mentorship_areas': ['Career guidance', 'Interview preparation', 'Technical skills' if industry != 'Management' else 'Entrepreneurship', 'Internship preparation'],
-            'certifications': [{'title': 'Professional Foundations in ' + focus, 'issuer': 'Example Learning Institute (fictional)', 'year': str(min(year + 1, date.today().year)), 'description': 'A fictional certificate covering practical methods, collaborative problem solving and professional ethics.', 'url': 'https://example.com/demo/credential'}],
-            'achievements': [{'title': 'Community Knowledge Sharing Award', 'description': 'Fictional recognition for organizing peer learning workshops and mentoring junior colleagues.', 'year': str(min(year + 2, date.today().year))}],
-            'projects': [{'title': focus + ' Learning Toolkit', 'description': 'A fictional project that brings together practical examples, a guided learning path and reusable resources for students.', 'technologies': ', '.join(skills[:2]), 'url': 'https://example.com/demo/project'}],
-            'work_experience': [
-                {'company': 'Example Graduate Studio (fictional)', 'designation': 'Graduate Trainee', 'start_year': str(year), 'end_year': str(min(year + 1, date.today().year)), 'location': 'Chennai, India', 'description': 'Contributed to a cross-functional graduate project, learned professional workflows and documented reusable solutions.'},
-            ],
-            'portfolio': 'https://example.com/demo/portfolio',
-            'links': [{'title': 'Fictional learning resources', 'url': 'https://example.com/demo/resources'}],
-        })
+        record = next(record for record in SEED_ALUMNI if record[1] == email)
+        store.update_profile(user_id, professional_example(record))
 
     # Leave the main demo student's account free for a live request demonstration.
     requests = [
@@ -103,9 +71,11 @@ def seed():
             continue
         if any(r['alumni_id'] == alumni_id for r in store.list_requests(student_id)):
             continue
-        request_id = store.create_request(student_id, alumni_id, message)
+        request_id = store.create_request(student_id, alumni_id, message, 'Career Guidance' if 'career' in message else 'Technical Guidance')
         if status != 'pending':
-            store.update_request_status(request_id, alumni_id, status)
+            response = {'methods': ['email'], 'shared_email': mentor + '-mentorship@example.com',
+                        'acceptance_message': 'Happy to help. This is a fictional demonstration contact.'} if status == 'accepted' else {}
+            store.update_request_status(request_id, alumni_id, status, **response)
 
     print('Fictional demo accounts ready. Password: DemoPass123')
     print(store.participation_report())

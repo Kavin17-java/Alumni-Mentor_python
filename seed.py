@@ -8,7 +8,7 @@ def seed():
     store = SQLiteStore(os.environ.get('DATABASE_PATH', str(Path(__file__).parent / 'instance' / 'alumni.db')))
     store.init_db()
     records = [('Demo Student','student@example.com','student'), ('Asha Kumar','asha@example.com','alumni'),
-               ('Ravi Demo','ravi@example.com','alumni'), ('Private Demo','private@example.com','alumni')]
+               ('Ravi Krishnan','ravi@example.com','alumni'), ('Priya Menon','private@example.com','alumni')]
     created_ids = set()
     for name,email,role in records:
         if store.get_user_by_email(email) is None:

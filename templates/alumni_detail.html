@@ -63,6 +63,6 @@
   {% endfor %}
   </div>
 </div>
-{% if current_user and current_user.role == 'student' and not request_status and profile.active %}<noscript><section class="panel"><h2>Request mentorship from {{ profile.name }}</h2><form method="post" action="{{ url_for('new_request') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="alumni_id" value="{{ profile.id }}"><label for="fallback-message">Your message</label><textarea id="fallback-message" name="message" required maxlength="500" rows="4"></textarea><button class="net-button">Send Request</button></form></section></noscript>{% endif %}
+{% if current_user and current_user.role == 'student' and not request_status and profile.active %}<noscript><section class="panel"><h2>Request mentorship from {{ profile.name }}</h2><form method="post" action="{{ url_for('new_request') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="alumni_id" value="{{ profile.id }}">{% set purpose_id = 'fallback-purpose' %}{% include 'mentorship_purpose.html' %}<label for="fallback-message">Your message</label><textarea id="fallback-message" name="message" required maxlength="500" rows="4"></textarea><button class="net-button">Send Request</button></form></section></noscript>{% endif %}
 {% endblock %}
 {% block dialogs %}{% include 'mentorship_modal.html' %}{% endblock %}

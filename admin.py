@@ -68,7 +68,7 @@ def register_admin(app, store):
             try:
                 store.update_profile(user_id, validate_section(request.form, section))
                 flash('Profile section saved.', 'success')
-                return redirect(f'/admin/alumni/{user_id}/edit?section={section}')
+                return redirect(f'/admin/alumni/{user_id}/edit?section={section}#profile-sections')
             except ValueError as exc:
                 flash(str(exc), 'error')
                 profile.update(raw_section(request.form, section))

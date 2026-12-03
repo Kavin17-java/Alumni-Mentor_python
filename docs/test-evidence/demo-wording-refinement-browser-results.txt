@@ -1,0 +1,14 @@
+Chrome browser verification (isolated fixture database; no production data used)
+PASS: Directory request popup: required purpose, message counter, CSRF submission and pending indicator
+PASS: Mobile detailed-profile request popup and accessible Cancel button
+PASS: Acceptance modal: no-method validation, cancel, three conditional contact fields and optional message
+PASS: Accepted student card: contact links, both copy buttons, status filters, reload state and 390px layout
+PASS: Decline confirmation, reason/message and supportive rejected student card without private contacts
+PASS: Legacy accepted request: mobile alumni contact sharing with an explicit choice
+PASS: Detailed profile sidebar stays at viewport top when switching a long section to a short section
+PASS: Alumni editor sidebar keeps the same top position across long-to-short section navigation
+PASS: Admin login redirect, fixed sidebar, stable profile-editing section navigation, short-viewport menu scroll, mobile menu and contact-free monitoring
+PASS: Homepage role actions, login/registration and shared navigation fit mobile screens
+PASS: 320px phone, 768px tablet and 1024px layouts have no page overflow; all-method response footer fits 600px laptop and 667px phone heights
+PASS: No JavaScript page errors across all verified flows
+JavaScript errors: []

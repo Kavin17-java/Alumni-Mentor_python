@@ -437,3 +437,14 @@ input::placeholder, textarea::placeholder { color: #a8b0c0; font-size: 11px; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* Shared navigation and compact request forms. The header scrolls normally,
+   so sticky sidebars use a 16px viewport gutter without header overlap. */
+.network-main-nav{align-items:center;gap:22px}.network-main-nav a{align-self:stretch}
+.nav-logout{font:inherit;font-size:12px;font-weight:500;cursor:pointer;color:var(--muted);background:transparent;border:0;padding:8px 0;white-space:nowrap}.nav-logout:hover{color:var(--blue);background:transparent}
+.network-main-nav form{margin:0}.network-topbar-inner{gap:30px}.network-main-nav{min-height:86px}
+.mentorship-dialog select{display:block;width:100%;margin-top:7px;border:1px solid #dee5ef;border-radius:8px;padding:10px 12px;background:white;color:var(--ink);font-size:12px}
+.mentorship-dialog label{display:block;font-size:12px;font-weight:600;margin-top:12px}
+.mentorship-dialog .modal-actions{position:sticky;bottom:-22px;background:#fff;padding-bottom:8px;z-index:1;flex-wrap:wrap}
+.professional-layout{min-height:calc(100dvh - 32px)}.profile-navigation{align-self:start}
+@media(max-width:700px){.network-main-nav{min-height:38px;align-items:center;gap:20px}.nav-logout{font-size:10px;padding:0 0 13px}.professional-layout{min-height:0}.profile-navigation{position:static}.network-topbar-inner{gap:0}.mentorship-dialog .modal-actions{bottom:-19px}}

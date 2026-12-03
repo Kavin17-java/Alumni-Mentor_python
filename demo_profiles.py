@@ -1,4 +1,4 @@
-"""Explicit fictional seed identities and professional examples for the opt-in enhancer."""
+"""Synthetic demonstration identities and shared professional profile content."""
 from datetime import date
 
 # These identities match seed.py / seed_expanded.py, including their historic names.
@@ -22,57 +22,67 @@ SEED_ALUMNI = [
 ]
 
 THEMES = {
-    'Technology': ('Example Meridian Software', 'Chennai, India', 'Information Technology',
+    'Technology': ('Meridian Software Systems', 'Chennai, India', 'Information Technology',
         'software engineering', 'builds accessible web services and dependable developer tools', 'Git, Docker, VS Code',
         ['Technical skills', 'Interview preparation', 'Placement preparation']),
-    'Finance': ('Example Harbour Analytics', 'Mumbai, India', 'Information Technology',
+    'Finance': ('Harbour Financial Services', 'Mumbai, India', 'Information Technology',
         'financial analytics', 'translates financial data into understandable reports and careful business decisions', 'Excel, Power BI, SQL',
         ['Career guidance', 'Internship preparation', 'Financial analytics']),
-    'Healthcare': ('Example Care Research Studio', 'Bengaluru, India', 'Electronics and Communication',
+    'Healthcare': ('CareBridge Health Technologies', 'Bengaluru, India', 'Electronics and Communication',
         'healthcare technology', 'connects reliable engineering with practical healthcare research', 'Python, SQL, Figma',
         ['Higher studies', 'Research preparation', 'Technical skills']),
-    'Management': ('Example Bridge Consulting', 'Hyderabad, India', 'Information Technology',
+    'Management': ('Bridgeway Consulting', 'Hyderabad, India', 'Information Technology',
         'product delivery', 'helps multidisciplinary teams turn a shared plan into useful products', 'Jira, Notion, Excel',
         ['Entrepreneurship', 'Career guidance', 'Placement preparation']),
-    'Data Science': ('Example Atlas Data Lab', 'Pune, India', 'Computer Science',
+    'Data Science': ('Atlas Analytics', 'Pune, India', 'Computer Science',
         'applied data science', 'explores data, evaluates models and explains analytical findings clearly', 'Jupyter, pandas, Git',
         ['Technical skills', 'Higher studies', 'Interview preparation']),
-    'Cybersecurity': ('Example Sentinel Engineering', 'Chennai, India', 'Computer Science',
+    'Cybersecurity': ('Sentinel Networks', 'Chennai, India', 'Computer Science',
         'security engineering', 'helps teams investigate risk and build security into everyday systems', 'Linux, Wireshark, Git',
         ['Technical skills', 'Internship preparation', 'Security career guidance']),
 }
 
+PROJECTS = {
+    'Technology': ('Service Reliability Dashboard', 'Tracks service health and deployment outcomes so engineering teams can investigate incidents and improve release reliability.', 'Cloud Application Development', 'Meridian Engineering Academy'),
+    'Finance': ('Financial Planning Dashboard', 'Combines monthly revenue, expenses and cash-flow forecasts to support budgeting and investment reviews.', 'Financial Modeling and Valuation', 'Harbour Learning Centre'),
+    'Healthcare': ('Clinical Operations Dashboard', 'Brings together appointment and equipment-availability data to help care teams identify delays and plan resources.', 'Health Data Governance', 'CareBridge Learning Centre'),
+    'Management': ('Delivery Planning Workspace', 'Organizes milestones, team capacity and delivery risks in a shared workspace for cross-functional project teams.', 'Agile Project Delivery', 'Bridgeway Academy'),
+    'Data Science': ('Demand Forecasting Pipeline', 'Evaluates seasonal demand patterns, validates forecasts and presents planning recommendations through interactive reports.', 'Applied Machine Learning', 'Atlas Learning Centre'),
+    'Cybersecurity': ('Security Incident Triage Toolkit', 'Correlates system alerts, records investigation steps and helps analysts prioritize incidents using consistent response playbooks.', 'Security Operations and Incident Response', 'Sentinel Training Academy'),
+}
+
 
 def professional_example(record):
-    """Return only professional fields; every example is explicitly fictional."""
+    """Return professional fields for synthetic identities; README carries the disclaimer."""
     name, email, industry, expertise, designation, year, _ = record
     company, location, department, focus, activity, tools, areas = THEMES[industry]
     skills = [skill.strip() for skill in expertise.split(',')]
     current_year = date.today().year
     progression_year = min(year + 1, current_year)
     first_name = name.split()[0]
-    project = f'{first_name}’s {focus.title()} Learning Toolkit'
+    article = 'an' if designation[0].lower() in 'aeiou' else 'a'
+    project, project_description, certification, issuer = PROJECTS[industry]
     resource = 'https://example.com/demo/' + email.split('@')[0]
     return {
         'industry': industry, 'expertise': expertise, 'job_role': designation, 'graduation_year': year,
         'company': company, 'department': department, 'university': 'Shiv Nadar University Chennai', 'degree': 'B.Tech',
-        'biography': f'{name} is a fictional demonstration alumnus who {activity}. Their work brings together {expertise.lower()} and thoughtful collaboration. They enjoy helping students explore career choices, prepare practical projects and approach their first professional role with confidence.',
-        'career_summary': f'After graduating in {year}, {first_name} joined a graduate development team before moving into {focus}. Now a {designation.lower()} at {company}, they share practical lessons from projects and peer mentoring. All career details here are fictional demonstration information.',
-        'qualifications': f'Completed a fictional professional development programme in {focus}, with workshops on documentation and collaborative problem solving.',
+        'biography': f'{name} is {article} {designation.lower()} at {company} who {activity}. Their work brings together {expertise.lower()} and close collaboration with colleagues. They mentor students on career choices, practical projects and preparation for their first professional role.',
+        'career_summary': f'After graduating in {year}, {first_name} joined a project delivery team before specializing in {focus}. As {article} {designation.lower()}, they contribute to project delivery, review team practices and support early-career colleagues.',
+        'qualifications': f'Completed professional development in {focus}, including workshops on documentation, quality assurance and collaborative problem solving.',
         'education_accomplishments': f'Presented a capstone project involving {skills[0].lower()} and supported a student peer-learning group.',
         'location': location, 'experience_years': max(0, current_year - year), 'skills': skills, 'tools': tools,
         'current_start_year': progression_year, 'work_location': location,
         'current_description': f'Contributes to {focus} projects, reviews practical solutions with colleagues and documents reusable approaches. Regularly helps early-career teammates connect technical decisions with the needs of their users.',
-        'work_experience': [{'company': f'Example {industry} Graduate Studio', 'designation': 'Graduate Trainee',
+        'work_experience': [{'company': company, 'designation': 'Graduate Trainee',
             'start_year': str(year), 'end_year': str(progression_year), 'location': location,
-            'description': f'Completed a fictional graduate placement focused on {skills[0].lower()}, team-based delivery and professional communication.'}],
-        'certifications': [{'title': focus.title() + ' Foundations', 'issuer': 'Example Professional Academy (fictional)',
-            'year': str(progression_year), 'description': f'A fictional qualification covering practical {focus} methods and professional ethics.',
+            'description': f'Contributed to client delivery using {skills[0]}, documented team workflows and worked with senior colleagues to review solutions before release.'}],
+        'certifications': [{'title': certification, 'issuer': issuer,
+            'year': str(progression_year), 'description': f'Completed practical assessments in {focus}, covering implementation, quality checks and professional standards.',
             'url': resource + '/credential'}],
         'achievements': [{'title': focus.title() + ' Knowledge Sharing Award', 'year': str(min(year + 2, current_year)),
-            'description': f'Fictional recognition for organizing hands-on sessions in {skills[0].lower()} and supporting graduate colleagues.'}],
-        'projects': [{'title': project, 'description': f'A fictional learning resource with worked examples in {focus}, a small demonstration application and a guide for student project teams.',
+            'description': f'Recognized for organizing hands-on sessions in {skills[0]} and creating onboarding resources adopted by the team.'}],
+        'projects': [{'title': f"{first_name}'s {project}", 'description': project_description,
             'technologies': ', '.join(skills), 'url': resource + '/project'}],
         'mentorship_areas': areas, 'portfolio': resource + '/portfolio',
-        'links': [{'title': 'Fictional professional learning resources', 'url': resource + '/resources'}],
+        'links': [{'title': 'Professional learning resources', 'url': resource + '/resources'}],
     }
