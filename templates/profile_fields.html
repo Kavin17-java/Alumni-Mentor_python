@@ -1,0 +1,28 @@
+{% macro fields(section, profile, sections, collections, mentorship_areas) %}
+<div class="field-grid">
+{% for key, label, type in sections[section][1] %}
+<label class="{% if type == 'textarea' %}wide{% endif %}">{{ label }}{% if key in ['name','email'] %} <span class="required">*</span>{% endif %}
+{% if type == 'textarea' %}<textarea name="{{ key }}" maxlength="5000">{{ profile.get(key, '') or '' }}</textarea>
+{% else %}<input name="{{ key }}" type="{{ type }}" value="{{ profile.get(key, '') if profile.get(key) is not none else '' }}" {% if key in ['name','email'] %}required maxlength="{{ 100 if key == 'name' else 254 }}"{% elif type != 'number' %}maxlength="500"{% endif %} {% if type == 'url' %}placeholder="https://"{% endif %} {% if key == 'graduation_year' %}min="1950"{% elif key == 'experience_years' %}min="0" max="80"{% endif %}>{% endif %}</label>
+{% endfor %}
+</div>
+{% if section == 'skills' %}
+<label>Technical skills <span class="muted">Separate skills with commas or use the tag editor below.</span><input name="expertise" value="{{ profile.expertise or '' }}" maxlength="5000" data-skills-source></label>
+<div class="tag-editor" data-tag-editor hidden><div class="tags" data-tags></div><div class="inline"><input aria-label="New skill" data-skill-input placeholder="e.g. Python"><button type="button" class="secondary" data-add-skill>Add skill</button></div></div>
+{% elif section == 'mentorship' %}
+<div class="choice-grid">{% for area in mentorship_areas %}<label class="check"><input type="checkbox" name="mentorship_areas" value="{{ area }}" {% if area in profile.get('mentorship_areas', []) %}checked{% endif %}>{{ area }}</label>{% endfor %}</div>
+<label>Other custom areas <input name="custom_areas" placeholder="Separate areas with commas" value="{{ profile.get('mentorship_areas', []) | reject('in', mentorship_areas) | join(', ') }}"></label>
+{% endif %}
+{% for key, title, row_fields in collections.get(section, []) %}
+<section class="collection" data-collection="{{ key }}"><div class="section-heading"><h3>{{ title }}</h3><button type="button" class="secondary" data-add-row>Add entry</button></div>
+<div data-rows>{% for entry in profile.get(key, []) %}<div class="repeat-row"><div class="field-grid">{% for field, label in row_fields %}<label>{{ label }}<input name="{{ key }}_{{ field }}[]" value="{{ entry.get(field, '') }}" {% if field == 'url' %}type="url"{% elif field in ['start_year','end_year'] %}type="number" min="1950"{% endif %} maxlength="3000"></label>{% endfor %}</div><button type="button" class="text-danger" data-remove-row>Remove entry</button></div>{% endfor %}</div>
+<template><div class="repeat-row"><div class="field-grid">{% for field, label in row_fields %}<label>{{ label }}<input name="{{ key }}_{{ field }}[]" {% if field == 'url' %}type="url"{% elif field in ['start_year','end_year'] %}type="number" min="1950"{% endif %} maxlength="3000"></label>{% endfor %}</div><button type="button" class="text-danger" data-remove-row>Remove entry</button></div></template>
+<noscript><p>Enable JavaScript to add multiple entries.</p><div class="field-grid">{% for field, label in row_fields %}<label>{{ label }}<input name="{{ key }}_{{ field }}[]" {% if field == 'url' %}type="url"{% endif %}></label>{% endfor %}</div></noscript>
+</section>
+{% endfor %}
+{% endmacro %}
+
+{% macro password_fields(personal=False) %}
+<div class="field-grid"><label>{{ 'New password' if personal else 'Temporary password' }} <span class="required">*</span><input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><label>{{ 'Confirm new password' if personal else 'Confirm password' }} <span class="required">*</span><input type="password" name="confirm_password" autocomplete="new-password" minlength="8" maxlength="128" required></label></div>
+<div class="inline password-tools"><button type="button" class="secondary" data-toggle-password aria-pressed="false">Show passwords</button></div><p class="muted">{% if not personal %}Share assigned credentials privately. {% endif %}Passwords are stored as secure hashes and cannot be retrieved.</p>
+{% endmacro %}

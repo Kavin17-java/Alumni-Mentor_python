@@ -8,13 +8,17 @@ AlumniConnect is a web application developed as part of the Computational Thinki
 
 ## 1. Features
 
-- Student and alumni registration, login and logout.
-- Alumni profiles with industry, expertise, job role and graduation year.
+- Student registration and shared Student, Alumni and Admin login/logout.
+- Admin-created alumni accounts, account activation and secure password resets.
+- Alumni professional profiles with seven independently editable sections.
 - Alumni directory with search and filters.
 - Mentor suggestions based on student interests and alumni expertise.
 - Mentorship requests with pending, accepted and rejected statuses.
-- Participation reports and consent-based profile visibility.
+- Admin overview, mentorship monitoring, Chart.js analytics and aggregate CSV export.
+- Admin-controlled directory visibility through account activation.
 - Password hashing, input validation and role-based access.
+
+Admin Management setup, migration commands, full file inventory, test evidence, manual checks and Render configuration: [implementation guide](docs/admin-management.md).
 
 ## 2. Team Contributions
 
@@ -60,7 +64,7 @@ Alumni-Mentor_python/
 └── README.md
 ```
 
-The SQLite database contains three main tables: `users`, `alumni_profiles` and `mentorship_requests`. The database file is created locally and is not tracked by Git.
+The SQLite database retains three main tables with expanded account and professional profile fields: `users`, `alumni_profiles` and `mentorship_requests`. The database file is created locally and is not tracked by Git.
 
 ## 5. Running the Project Locally
 
@@ -71,13 +75,14 @@ git clone https://github.com/Kavin17-java/Alumni-Mentor_python.git
 cd Alumni-Mentor_python
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
-.venv\Scripts\python.exe seed_expanded.py
+.venv\Scripts\python.exe -m flask --app app init-db
+.venv\Scripts\python.exe -m flask --app app create-admin --email admin@example.com --name "Administrator"
 .venv\Scripts\python.exe app.py
 ```
 
 Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in a browser.
 
-The expanded seed script creates 5 fictional students, 15 fictional alumni and 10 sample mentorship requests in a fresh database. One alumni profile is hidden from the public directory to demonstrate consent settings.
+Administrator initialization prompts twice for a hidden password. Existing installations should back up their database before startup; see the migration guide. Optional `python seed_expanded.py` creates 5 fictional students, 15 fictional alumni and 10 sample requests in a fresh demo database. One alumnus is inactive to demonstrate admin-controlled visibility. Repeated seeding preserves existing records.
 
 ### Demo Accounts
 
@@ -100,8 +105,9 @@ Individual modules were tested using pytest before integration. Integration test
 | `test_routes.py` | Backend functionality and validation |
 | `test_frontend.py` | Frontend rendering |
 | `test_integration.py` | Combined backend and database functionality |
+| `test_admin.py` | Admin permissions, profiles, activation, credentials, analytics, migrations and seed preservation |
 
-**Recorded final automated test result: 10 passed.**
+**Admin Management automated test result: 47 passed.** Full output is in [admin-results.txt](docs/test-evidence/admin-results.txt). Browser checks covered desktop/mobile layouts and the interactive creation flow.
 
 Run all tests using:
 
@@ -137,6 +143,7 @@ The team refined prompts when needed and evaluated AI-assisted outputs through l
 AlumniConnect is deployed on Render using the `main` branch, Python and Gunicorn.
 
 - Build command: `pip install -r requirements.txt`
-- Start command: `python seed_expanded.py && gunicorn app:app`
+- Start command: `gunicorn app:app --workers 1 --bind 0.0.0.0:$PORT`
+- Set a stable `SECRET_KEY`, `SESSION_COOKIE_SECURE=true`, and `DATABASE_PATH` on a persistent disk. Initialize the administrator through the running service Shell. See the [Render configuration guide](docs/admin-management.md#render-configuration).
 
-The application uses SQLite. On free Render hosting, local database changes may be lost when the service restarts or redeploys. The seed script recreates fictional sample data when needed. This project is an educational prototype, not a production alumni service.
+The application uses SQLite. On free Render hosting, local database changes may be lost when the service restarts or redeploys. Run the optional seed script only for a fictional demo; it cannot preserve records across ephemeral filesystem replacement. This project is an educational prototype, not a production alumni service.
