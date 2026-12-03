@@ -11,14 +11,18 @@ AlumniConnect is a web application developed as part of the Computational Thinki
 - Student registration and shared Student, Alumni and Admin login/logout.
 - Admin-created alumni accounts, account activation and secure password resets.
 - Alumni professional profiles with seven independently editable sections.
-- Alumni directory with search and filters.
+- Professional alumni directory with rich cards, eight search filters and keyword mentor suggestions.
+- Dedicated alumni pages with a professional header and seven accessible profile sections.
+- Mentorship request dialog with validation, character count and existing request status.
 - Mentor suggestions based on student interests and alumni expertise.
 - Mentorship requests with pending, accepted and rejected statuses.
 - Admin overview, mentorship monitoring, Chart.js analytics and aggregate CSV export.
 - Admin-controlled directory visibility through account activation.
 - Password hashing, input validation and role-based access.
 
-Admin Management setup, migration commands, full file inventory, test evidence, manual checks and Render configuration: [implementation guide](docs/admin-management.md).
+Admin Management setup, migration commands, full file inventory, test evidence, manual checks and Render configuration: [admin guide](docs/admin-management.md).
+
+Feature 2: Detailed Alumni Profiles and Directory Enhancements ? setup, full file inventory, tests, screenshots and manual checklist: [profile guide](docs/alumni-profiles.md). No new migration is required.
 
 ## 2. Team Contributions
 
@@ -106,6 +110,9 @@ Individual modules were tested using pytest before integration. Integration test
 | `test_frontend.py` | Frontend rendering |
 | `test_integration.py` | Combined backend and database functionality |
 | `test_admin.py` | Admin permissions, profiles, activation, credentials, analytics, migrations and seed preservation |
+| `test_alumni_profiles.py` | Directory, seven-section profiles, filters, privacy, safe links, permissions and requests |
+
+**Feature 2 complete suite: 95 passed in 70.00 seconds.** [Full result](docs/test-evidence/alumni-profiles-results.txt). Desktop, tablet and mobile Chrome checks passed with no JavaScript errors.
 
 **Admin Management automated test result: 47 passed.** Full output is in [admin-results.txt](docs/test-evidence/admin-results.txt). Browser checks covered desktop/mobile layouts and the interactive creation flow.
 

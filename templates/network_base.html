@@ -1,0 +1,31 @@
+{% from 'network_macros.html' import icon %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Alumni network{% endblock %} · AlumniConnect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static',filename='network.css') }}">
+  <script defer src="{{ url_for('static',filename='network.js') }}"></script>
+  {% block head %}{% endblock %}
+</head>
+<body class="network-body">
+  <a href="#main-content" class="skip-link">Skip to content</a>
+  <header class="network-topbar"><div class="network-topbar-inner">
+    <a class="network-brand" href="/"> <span class="brand-symbol">a</span>Alumni<span>Connect</span></a>
+    <nav class="network-main-nav" aria-label="Main navigation">
+      <a class="current" href="{{ url_for('directory') }}" aria-current="page">Alumni Directory</a>
+      {% if current_user %}<a href="{{ url_for('requests_page') }}">Mentorship Requests</a>{% endif %}
+      {% if current_user and current_user.role == 'admin' %}<a href="/admin/">Admin portal</a>{% elif current_user and current_user.role == 'alumni' %}<a href="/profile">Edit my profile</a>{% endif %}
+    </nav>
+    {% if current_user %}<div class="member-menu"><span class="member-initial">{{ current_user.name[:1]|upper }}</span><span class="member-name">{{ current_user.name }}</span><form action="{{ url_for('logout') }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="icon-button" aria-label="Log out" title="Log out">{{ icon('logout') }}</button></form></div>{% endif %}
+  </div></header>
+  <main class="network-main" id="main-content">
+    <div class="network-notifications" aria-live="polite">{% for category,message in get_flashed_messages(with_categories=True) %}<p class="network-toast {{ category }}">{{ message }}</p>{% endfor %}</div>
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="network-footer"><a class="footer-brand" href="/">AlumniConnect</a><span>Experience shared. Futures shaped.</span><span>Alumni Network & Career Mentoring</span></footer>
+  {% block dialogs %}{% endblock %}
+</body>
+</html>

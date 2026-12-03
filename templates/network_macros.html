@@ -1,0 +1,35 @@
+{% macro icon(name, extra='') -%}
+<svg class="net-icon {{ extra }}" aria-hidden="true"><use href="{{ url_for('static',filename='network-icons.svg') }}#{{ name }}"></use></svg>
+{%- endmacro %}
+
+{% macro avatar(profile, large=False) -%}
+<span class="network-avatar {{ 'large' if large else '' }}" data-avatar>
+  <span>{{ profile.initials }}</span>
+  {% if profile.photo_url %}<img src="{{ profile.photo_url }}" alt="{{ profile.name }}" loading="{{ 'eager' if large else 'lazy' }}" referrerpolicy="no-referrer" data-profile-photo>{% endif %}
+</span>
+{%- endmacro %}
+
+{% macro request_button(profile, status=None, user=None, compact=False) -%}
+{% if user and user.role == 'student' and profile.active %}
+  {% if status %}<a href="{{ url_for('requests_page') }}" class="request-status {{ status }}" data-request-status="{{ profile.id }}">{{ icon('check' if status == 'accepted' else 'clock') }}Request {{ status }}</a>
+  {% else %}<button class="net-button {{ 'compact' if compact else '' }}" type="button" data-request-mentor="{{ profile.id }}" data-mentor-name="{{ profile.name }}" data-mentor-designation="{{ profile.job_role or '' }}" data-mentor-company="{{ profile.company or '' }}">{{ icon('message') }}Request Mentorship</button>{% endif %}
+{% endif %}
+{%- endmacro %}
+
+{% macro alumni_card(p, status=None, user=None) -%}
+<article class="alumni-card">
+  <div class="card-cover"><span>{{ p.industry or 'Alumni community' }}</span><span class="availability-dot" title="Active alumni account"></span></div>
+  <div class="alumni-card-body">
+    {{ avatar(p) }}
+    <div class="alumni-identity"><a href="{{ url_for('alumni_detail',user_id=p.id) }}"><h3>{{ p.name }}</h3></a><p class="alumni-designation">{{ p.job_role or 'Alumni professional' }}</p>{% if p.company %}<p class="alumni-company">{{ icon('briefcase') }}{{ p.company }}</p>{% endif %}</div>
+    <div class="card-facts">
+      {% if p.degree or p.department %}<p>{{ icon('cap') }}<span>{{ p.degree or '' }}{{ ' · ' if p.degree and p.department else '' }}{{ p.department or '' }}</span></p>{% endif %}
+      <p>{{ icon('calendar') }}<span>{{ 'Batch of ' ~ p.graduation_year if p.graduation_year else 'Batch not added' }}</span></p>
+      {% if p.location or p.experience_years is not none %}<p>{% if p.location %}{{ icon('pin') }}<span>{{ p.location }}</span>{% endif %}{% if p.experience_years is not none %}<span class="experience-pill">{{ p.experience_years }} {{ 'year' if p.experience_years == 1 else 'years' }} experience</span>{% endif %}</p>{% endif %}
+    </div>
+    <div class="card-skills">{% for skill in p.skills[:4] %}<span class="skill-tag">{{ skill }}</span>{% endfor %}{% if p.skills|length > 4 %}<span class="more-tag">+{{ p.skills|length - 4 }}</span>{% endif %}{% if not p.skills %}<span class="quiet-text">Skills coming soon</span>{% endif %}</div>
+    <div class="card-mentorship"><span class="mini-label">CAN HELP WITH</span><p>{{ p.mentorship_areas[:2]|join(' · ') if p.mentorship_areas else 'Explore their professional experience' }}</p></div>
+    <div class="card-actions"><a class="details-link" href="{{ url_for('alumni_detail',user_id=p.id) }}">Further Details {{ icon('arrow-right') }}</a>{{ request_button(p,status,user,True) }}</div>
+  </div>
+</article>
+{%- endmacro %}
