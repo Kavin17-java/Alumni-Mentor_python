@@ -1,0 +1,51 @@
+Feature 2: Detailed Alumni Profiles and Directory Enhancements
+Browser verification date: 2026-12-03
+Engine: local headless Google Chrome using temporary Playwright tooling.
+Data: isolated SQLite database populated with fictional demonstration records.
+Application: actual Flask HTTP server, CSRF enabled.
+
+Actual final browser-run output:
+PASS: directory 3/2/1 columns; aligned cards; photo fallback; 7 profile sections without document reload; keyboard/history navigation; safe links; no login email leakage; accessible mentorship dialog, counter, validation, CSRF submission and status; no-JS navigation; admin regression; no JavaScript errors.
+
+Verified viewports:
+- Desktop: 1440px wide.
+- Tablet: 820px wide, two directory columns.
+- Mobile: 390px wide, one directory column and horizontal profile navigation.
+- Narrow mobile profile: 320px wide, no document overflow.
+
+Verified behavior:
+- Shared student login redirects to the enhanced directory with a real CSRF token.
+- Only 14 active alumni from the fictional seed appear; the inactive record is excluded.
+- Desktop cards use three columns and align consistently.
+- A broken photo uses the existing professional initials fallback.
+- Request buttons open a native dialog with mentor identity and message autofocus.
+- Whitespace-only messages fail validation; the character counter tracks the message length.
+- Escape closes the dialog and returns focus to its trigger.
+- Successful CSRF-protected submission leaves the student in the directory and replaces
+  the button with pending status. Exactly one request is persisted.
+- Further Details opens a separate alumni page; its header displays the existing status.
+- The private login email is absent from the page HTML.
+- All seven profile sections select exactly one tab and show exactly one panel.
+- Switching sections produces no new document request and leaves the header unchanged.
+- Keyboard arrows select and focus the adjacent tab; browser Back restores the section.
+- Professional links use safe external-tab attributes.
+- Section links work when JavaScript is disabled.
+- Admin login still opens the original dashboard/sidebar; Settings retains manual
+  New password controls and no Generate Secure Password action.
+- No pageerror events occurred.
+
+Screenshots:
+alumni-directory-desktop.png
+alumni-directory-mobile.png
+alumni-profile-desktop.png
+alumni-profile-mobile.png
+alumni-highlights-desktop.png
+alumni-mentorship-modal.png
+
+Screenshot links use reserved example.com/demo resources in the isolated fixture;
+no real-person LinkedIn or GitHub URL is fabricated.
+
+JavaScript syntax verification:
+node --check static/network.js  PASS
+
+Playwright and Node are verification tools only, not application dependencies.

@@ -1,5 +1,6 @@
 import sqlite3
 import json
+import re
 from pathlib import Path
 from contextlib import contextmanager
 from datetime import date
@@ -68,27 +69,48 @@ class SQLiteStore:
             row = conn.execute('SELECT u.id,u.name,u.email,u.active,p.* FROM alumni_profiles p JOIN users u ON u.id=p.user_id WHERE u.id=?', (user_id,)).fetchone()
             if not row:
                 return None
-            profile = dict(row)
-            details = json.loads(profile.pop('details'))
-            profile.update(details)
-            profile.setdefault('skills', [s.strip() for s in profile['expertise'].split(',') if s.strip()])
-            return profile
+            return self._profile_row(row)
 
-    def search_alumni(self, industry='', expertise='', job_role='', graduation_year=None):
-        sql = "SELECT u.id,u.name,p.industry,p.expertise,p.job_role,p.graduation_year,p.company,p.department FROM alumni_profiles p JOIN users u ON u.id=p.user_id WHERE u.active=1 AND u.role='alumni'"
+    @staticmethod
+    def _profile_row(row):
+        values = dict(row)
+        # Account and searchable relational columns always take precedence.
+        profile = {**json.loads(values.pop('details') or '{}'), **values}
+        profile.setdefault('skills', [s.strip() for s in profile.get('expertise', '').split(',') if s.strip()])
+        return profile
+
+    def search_alumni(self, industry='', expertise='', job_role='', graduation_year=None, name='', company='', department=''):
+        sql = "SELECT u.id,u.name,u.active,p.industry,p.expertise,p.job_role,p.graduation_year,p.company,p.department,p.details FROM alumni_profiles p JOIN users u ON u.id=p.user_id WHERE u.active=1 AND u.role='alumni'"
         params = []
-        for column, value in [('industry', industry), ('expertise', expertise), ('job_role', job_role)]:
+        for column, value in [('p.industry', industry), ('p.job_role', job_role), ('u.name', name), ('p.company', company), ('p.department', department)]:
             if value.strip():
-                sql += ' AND instr(lower(p.' + column + '), lower(?)) > 0'
+                sql += ' AND instr(lower(' + column + '), lower(?)) > 0'
                 params.append(value.strip())
+        if expertise.strip():
+            sql += " AND (instr(lower(p.expertise),lower(?))>0 OR instr(lower(COALESCE(json_extract(p.details,'$.skills'),'')),lower(?))>0 OR instr(lower(COALESCE(json_extract(p.details,'$.tools'),'')),lower(?))>0)"
+            params += [expertise.strip()] * 3
         if graduation_year is not None:
             sql += ' AND p.graduation_year=?'
             params.append(graduation_year)
         with self.connection() as conn:
-            return [dict(row) for row in conn.execute(sql + ' ORDER BY u.name,u.id', params)]
+            return [self._profile_row(row) for row in conn.execute(sql + ' ORDER BY u.name,u.id', params)]
 
     def suggest_mentors(self, interest):
-        return self.search_alumni(expertise=interest) if interest.strip() else []
+        terms = set(re.findall(r'[\w+#.]+', interest.casefold())) - {'a', 'an', 'the', 'and', 'in', 'for', 'with', 'to', 'of'}
+        if not terms:
+            return []
+        ranked = []
+        for profile in self.search_alumni():
+            score = 0
+            for weight, fields in [(4, ('expertise', 'skills', 'mentorship_areas', 'tools')),
+                                   (2, ('industry', 'company', 'job_role', 'department')),
+                                   (1, ('biography', 'career_summary'))]:
+                text = ' '.join(str(profile.get(field) or '') for field in fields).casefold()
+                score += weight * sum(term in text for term in terms)
+            if score:
+                ranked.append((score, profile))
+        ranked.sort(key=lambda pair: (-pair[0], pair[1]['name'].casefold(), pair[1]['id']))
+        return [profile for _, profile in ranked]
 
     def create_request(self, student_id, alumni_id, message):
         student = self.get_user(student_id)
