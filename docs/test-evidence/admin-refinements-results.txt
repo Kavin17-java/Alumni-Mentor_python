@@ -1,0 +1,57 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\HP\Documents\GitHub\Paambu-Thittam\.venv\Scripts\python.exe
+cachedir: instance\pytest-cache
+rootdir: C:\Users\HP\Documents\GitHub\Paambu-Thittam
+configfile: pytest.ini
+testpaths: tests
+collecting ... collected 47 items
+
+tests/test_admin.py::test_admin_login_dashboard_and_dynamic_statistics PASSED [  2%]
+tests/test_admin.py::test_every_admin_route_rejects_non_admin[anonymous] PASSED [  4%]
+tests/test_admin.py::test_every_admin_route_rejects_non_admin[student] PASSED [  6%]
+tests/test_admin.py::test_every_admin_route_rejects_non_admin[alumni] PASSED [  8%]
+tests/test_admin.py::test_all_admin_screens_and_profile_sections_render PASSED [ 10%]
+tests/test_admin.py::test_public_registration_is_student_only[alumni] PASSED [ 12%]
+tests/test_admin.py::test_public_registration_is_student_only[admin] PASSED [ 14%]
+tests/test_admin.py::test_admin_creates_complete_alumni_and_credentials_work PASSED [ 17%]
+tests/test_admin.py::test_only_identity_and_credentials_are_required PASSED [ 19%]
+tests/test_admin.py::test_validation_and_duplicate_emails_are_atomic[change0] PASSED [ 21%]
+tests/test_admin.py::test_validation_and_duplicate_emails_are_atomic[change1] PASSED [ 23%]
+tests/test_admin.py::test_validation_and_duplicate_emails_are_atomic[change2] PASSED [ 25%]
+tests/test_admin.py::test_validation_and_duplicate_emails_are_atomic[change3] PASSED [ 27%]
+tests/test_admin.py::test_validation_and_duplicate_emails_are_atomic[change4] PASSED [ 29%]
+tests/test_admin.py::test_validation_and_duplicate_emails_are_atomic[change5] PASSED [ 31%]
+tests/test_admin.py::test_validation_and_duplicate_emails_are_atomic[change6] PASSED [ 34%]
+tests/test_admin.py::test_validation_and_duplicate_emails_are_atomic[change7] PASSED [ 36%]
+tests/test_admin.py::test_validation_and_duplicate_emails_are_atomic[change8] PASSED [ 38%]
+tests/test_admin.py::test_validation_and_duplicate_emails_are_atomic[change9] PASSED [ 40%]
+tests/test_admin.py::test_validation_and_duplicate_emails_are_atomic[change10] PASSED [ 42%]
+tests/test_admin.py::test_validation_and_duplicate_emails_are_atomic[change11] PASSED [ 44%]
+tests/test_admin.py::test_validation_and_duplicate_emails_are_atomic[change12] PASSED [ 46%]
+tests/test_admin.py::test_validation_and_duplicate_emails_are_atomic[change13] PASSED [ 48%]
+tests/test_admin.py::test_validation_and_duplicate_emails_are_atomic[change14] PASSED [ 51%]
+tests/test_admin.py::test_section_edits_preserve_other_information_and_reject_escalation PASSED [ 53%]
+tests/test_admin.py::test_alumni_can_edit_only_their_own_profile PASSED  [ 55%]
+tests/test_admin.py::test_activation_blocks_login_and_existing_sessions_preserving_history[student] PASSED [ 57%]
+tests/test_admin.py::test_activation_blocks_login_and_existing_sessions_preserving_history[alumni] PASSED [ 59%]
+tests/test_admin.py::test_password_reset_hashes_credentials_and_revokes_sessions[student] PASSED [ 61%]
+tests/test_admin.py::test_password_reset_hashes_credentials_and_revokes_sessions[alumni] PASSED [ 63%]
+tests/test_admin.py::test_filters_monitoring_csv_and_request_ownership PASSED [ 65%]
+tests/test_admin.py::test_admin_mutations_require_csrf PASSED            [ 68%]
+tests/test_admin.py::test_admin_settings_requires_current_password_and_revokes_session PASSED [ 70%]
+tests/test_admin.py::test_repeatable_migration_preserves_original_data_and_foreign_keys PASSED [ 72%]
+tests/test_admin.py::test_migration_rolls_back_on_damaged_legacy_references PASSED [ 74%]
+tests/test_admin.py::test_secure_admin_cli PASSED                        [ 76%]
+tests/test_admin.py::test_seeds_never_overwrite_existing_accounts_or_requests PASSED [ 78%]
+tests/test_db.py::test_search PASSED                                     [ 80%]
+tests/test_db.py::test_invalid PASSED                                    [ 82%]
+tests/test_db.py::test_requests_reports PASSED                           [ 85%]
+tests/test_frontend.py::test_forms_and_home PASSED                       [ 87%]
+tests/test_integration.py::test_full_mentoring_workflow PASSED           [ 89%]
+tests/test_integration.py::test_csrf_protection PASSED                   [ 91%]
+tests/test_routes.py::test_auth PASSED                                   [ 93%]
+tests/test_routes.py::test_registration_validation PASSED                [ 95%]
+tests/test_routes.py::test_request_validation PASSED                     [ 97%]
+tests/test_smoke.py::test_home PASSED                                    [100%]
+
+============================= 47 passed in 39.39s =============================

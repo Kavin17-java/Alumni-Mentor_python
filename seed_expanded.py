@@ -33,43 +33,27 @@ def seed():
         ('Neha Gupta', 'neha@example.com', 'Cybersecurity', 'Network security, Linux', 'Security Analyst', 2021, 1),
         ('Rohan Das', 'rohan@example.com', 'Cybersecurity', 'Cloud security, Risk assessment', 'Security Engineer', 2023, 1),
     ]
+    created_ids = set()
     for name, email in students:
         if store.get_user_by_email(email) is None:
-            store.create_user(name, email, generate_password_hash('DemoPass123'), 'student')
+            created_ids.add(store.create_user(name, email, generate_password_hash('DemoPass123'), 'student'))
 
     for name, email, industry, expertise, job, year, consent in alumni:
-        if store.get_user_by_email(email) is None:
-            store.create_user(name, email, generate_password_hash('DemoPass123'), 'alumni')
-        user = store.get_user_by_email(email)
-        if store.get_profile(user['id']) is None:
-            store.save_profile(user['id'], industry, expertise, job, year, consent)
-
-    # Rename only the original fictional accounts, preserving IDs, passwords and requests.
-    with store.connection() as conn:
-        conn.executemany(
-            "UPDATE users SET name=? WHERE email=? AND name=?",
-            [
-                ('Arjun Kumar', 'student@example.com', 'Demo Student'),
-                ('Ananya Iyer', 'ananya@example.com', 'Ananya Demo'),
-                ('Arjun Narayanan', 'arjun@example.com', 'Arjun Demo'),
-                ('Meera Nair', 'meera@example.com', 'Meera Demo'),
-                ('Vikram Rao', 'vikram@example.com', 'Vikram Demo'),
-                ('Ravi Krishnan', 'ravi@example.com', 'Ravi Demo'),
-                ('Priya Menon', 'private@example.com', 'Private Demo'),
-                ('Nisha Reddy', 'nisha@example.com', 'Nisha Demo'),
-                ('Karthik Srinivasan', 'karthik@example.com', 'Karthik Demo'),
-                ('Priya Sharma', 'priya@example.com', 'Priya Demo'),
-                ('Rahul Verma', 'rahul@example.com', 'Rahul Demo'),
-                ('Divya Raman', 'divya@example.com', 'Divya Demo'),
-                ('Sanjay Patel', 'sanjay@example.com', 'Sanjay Demo'),
-                ('Kavya Suresh', 'kavya@example.com', 'Kavya Demo'),
-                ('Aditya Mehta', 'aditya@example.com', 'Aditya Demo'),
-                ('Ishita Shah', 'ishita@example.com', 'Ishita Demo'),
-                ('Varun Rajan', 'varun@example.com', 'Varun Demo'),
-                ('Neha Gupta', 'neha@example.com', 'Neha Demo'),
-                ('Rohan Das', 'rohan@example.com', 'Rohan Demo'),
-            ],
-        )
+        if store.get_user_by_email(email) is not None:
+            continue
+        user_id = store.create_user(name, email, generate_password_hash('DemoPass123'), 'alumni')
+        created_ids.add(user_id)
+        store.save_profile(user_id, industry, expertise, job, year, consent)
+        store.update_profile(user_id, {
+            'company': 'Example ' + industry + ' Labs', 'department': 'Information Technology',
+            'university': 'Shiv Nadar University Chennai', 'degree': 'B.Tech',
+            'location': 'Chennai', 'biography': 'Fictional graduate supporting student career development.',
+            'skills': [skill.strip() for skill in expertise.split(',')],
+            'mentorship_areas': ['Career guidance', 'Interview preparation'],
+            'certifications': [{'title': 'Example Professional Certificate', 'description': 'Fictional demonstration qualification.'}],
+            'projects': [{'title': 'Community Learning Portal', 'description': 'A fictional learning resource project.'}],
+            'work_experience': [{'company': 'Example Graduate Studio', 'designation': 'Graduate Trainee', 'start_year': str(year), 'end_year': str(year), 'description': 'Fictional demonstration experience.'}],
+        })
 
     # Leave the main demo student's account free for a live request demonstration.
     requests = [
@@ -87,8 +71,10 @@ def seed():
     for student, mentor, message, status in requests:
         student_id = store.get_user_by_email(student + '@example.com')['id']
         alumni_id = store.get_user_by_email(mentor + '@example.com')['id']
+        if student_id not in created_ids or alumni_id not in created_ids:
+            continue
         profile = store.get_profile(alumni_id)
-        if not profile or not profile['consent']:
+        if not profile or not profile['active']:
             continue
         if any(r['alumni_id'] == alumni_id for r in store.list_requests(student_id)):
             continue

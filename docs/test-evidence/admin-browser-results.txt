@@ -1,0 +1,38 @@
+Admin Management browser verification — 2026-12-03
+
+Engine: local headless Google Chrome via temporary Playwright tooling.
+Application: actual Flask HTTP server, isolated SQLite database, CSRF enabled.
+Viewports: desktop 1440 x 1060; mobile 390 x 844.
+
+Actual browser check output:
+PASS: CSRF login, desktop/mobile layout, charts, wizard navigation, password generation/visibility, dynamic entries, skill tags, preview, creation, filtering, confirmations, toast and sidebar. No JavaScript errors.
+
+Verified:
+- Shared login redirects the administrator to /admin/ using real CSRF tokens.
+- Desktop/mobile overview and mobile creation form have no document overflow.
+- Required identity validation prevents advancing an incomplete first step.
+- Generated passwords contain 20 characters and match the confirmation field.
+- Password visibility toggles between masked and visible inputs.
+- Default university, education and previous work fields survive step navigation.
+- Skills support addition by Enter/button and individual removal.
+- Certifications, achievements, projects and custom links support dynamic entries.
+- Preview includes professional data and Batch of 2021, without credentials.
+- Successful submission persists the account/profile and displays the admin profile.
+- Server-backed name filtering narrows the alumni table.
+- Dismissing deactivation confirmation leaves the account active.
+- Confirming deactivation updates SQLite and shows a success notification.
+- The reports page renders all four Chart.js canvases.
+- Mobile sidebar opens, highlights navigation and closes with Escape.
+- No pageerror events were recorded.
+
+Screenshots (fictional data only):
+admin-overview-desktop.png
+admin-overview-mobile.png
+admin-wizard-preview.png
+
+JavaScript syntax checks:
+node --check static/admin.js    PASS
+node --check static/profile.js  PASS
+node --check static/charts.js   PASS
+
+Node and Playwright are verification tools only, not application dependencies.

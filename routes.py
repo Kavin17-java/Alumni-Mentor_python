@@ -1,12 +1,13 @@
 from datetime import date
 from flask import render_template, request, redirect, flash, session, abort
 from werkzeug.security import generate_password_hash, check_password_hash
+from profiles import identity, password_valid, validate_section, raw_section, SECTIONS
 
 
 def register_routes(app, store):
     def require_user(role=None):
         user = store.get_user(session.get('user_id'))
-        if not user or (role and user['role'] != role):
+        if not user or not user.get('active', 1) or session.get('session_version', 0) != user.get('session_version', 0) or (role and user['role'] != role):
             abort(403)
         return user
 
@@ -20,10 +21,12 @@ def register_routes(app, store):
             name = request.form.get('name','').strip()
             email = request.form.get('email','').strip().lower()
             password = request.form.get('password','')
-            role = request.form.get('role','')
+            role = request.form.get('role','student')
             try:
-                if not name or len(name)>100 or '@' not in email or len(email)>254 or len(password)<8 or role not in ('student','alumni'):
-                    raise ValueError('Enter valid details and a password of at least 8 characters.')
+                identity(name, email)
+                password_valid(password)
+                if role != 'student':
+                    raise ValueError('Public registration is available to students only. Alumni accounts are created by administrators.')
                 store.create_user(name,email,generate_password_hash(password),role)
                 flash('Account created. Please log in.')
                 return redirect('/login')
@@ -35,10 +38,11 @@ def register_routes(app, store):
     def login():
         if request.method == 'POST':
             user = store.get_user_by_email(request.form.get('email',''))
-            if user and check_password_hash(user['password_hash'],request.form.get('password','')):
+            if user and user.get('active', 1) and check_password_hash(user['password_hash'],request.form.get('password','')):
                 session.clear()
                 session['user_id'] = user['id']
-                return redirect('/profile' if user['role']=='alumni' else '/directory')
+                session['session_version'] = user.get('session_version', 0)
+                return redirect({'alumni': '/profile', 'admin': '/admin/', 'student': '/directory'}[user['role']])
             flash('Invalid email or password.')
         return render_template('login.html')
 
@@ -65,18 +69,19 @@ def register_routes(app, store):
     @app.route('/profile', methods=['GET','POST'])
     def profile():
         user = require_user('alumni')
+        section = request.form.get('section', request.args.get('section', 'overview'))
+        if section not in SECTIONS:
+            abort(404)
+        profile_data = store.get_profile(user['id']) or {'name': user['name'], 'email': user.get('email', '')}
         if request.method == 'POST':
             try:
-                industry, expertise, job = (request.form.get(k,'').strip() for k in ('industry','expertise','job_role'))
-                year = int(request.form.get('graduation_year',''))
-                if not all((industry,expertise,job)) or not 1950<=year<=date.today().year:
-                    raise ValueError('Complete the profile with a valid graduation year.')
-                store.save_profile(user['id'],industry,expertise,job,year,int(request.form.get('consent')=='1'))
+                store.update_profile(user['id'], validate_section(request.form, section))
                 flash('Profile saved.')
-                return redirect('/profile')
-            except ValueError:
-                flash('Complete the profile with valid details.')
-        return render_template('profile.html',profile=store.get_profile(user['id']) or {})
+                return redirect('/profile?section=' + section)
+            except ValueError as exc:
+                flash(str(exc), 'error')
+                profile_data.update(raw_section(request.form, section))
+        return render_template('profile.html', profile=profile_data, section=section)
 
     @app.post('/requests/new')
     def new_request():
