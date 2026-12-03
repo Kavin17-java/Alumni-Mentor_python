@@ -26,11 +26,13 @@ External URLs are checked on save and on display, including pre-existing or impo
 
 The standard request form POST still redirects to the existing Requests page. The modal adds an optional JSON response when `X-Requested-With: XMLHttpRequest` is supplied; it shares the same validation, CSRF check, student authorization and database operation. This header grants no permissions. Acceptance/rejection remains the existing alumni-owned workflow. Private contact sharing, rejection reasons, new acceptance messages and internal messaging are outside this feature.
 
+The subsequent compact-layout refinement and separate missing-data enhancer are documented in [demo-profile-enhancement.md](demo-profile-enhancement.md).
+
 ## Database and existing records
 
 The schema and migration files are unchanged. Optional details and nested entries use the existing `alumni_profiles.details` JSON column. Relational fields continue to support indexed account access and parameterized filtering. Existing IDs, credentials, profiles and requests are preserved. Account/search columns take precedence over JSON values when reading a profile.
 
-Do not reset or delete a database to use this feature. Existing profiles immediately use the new presentation with empty states for missing information. To enrich them, use the existing authorized profile editor. Rerunning the seed intentionally does not add missing detail to an existing email address.
+Do not reset or delete a database to use this feature. Existing profiles immediately use the new presentation with empty states for missing information. To enrich them, use the existing authorized profile editor. Rerunning the seed intentionally does not add missing detail to an existing email address. To fill only missing information on conservatively recognized fictional seed records, use the separate `python enhance_demo_profiles.py` preview and `python enhance_demo_profiles.py --apply` command. The recognition and preservation rules are in the enhancement guide.
 
 ## Local website testing
 

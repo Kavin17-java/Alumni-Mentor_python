@@ -24,6 +24,8 @@ Admin Management setup, migration commands, full file inventory, test evidence, 
 
 Feature 2: Detailed Alumni Profiles and Directory Enhancements ? setup, full file inventory, tests, screenshots and manual checklist: [profile guide](docs/alumni-profiles.md). No new migration is required.
 
+Existing fictional seed profiles can be enhanced without replacing nonempty information: preview with `.venv\Scripts\python.exe enhance_demo_profiles.py`, then apply with `.venv\Scripts\python.exe enhance_demo_profiles.py --apply`. See the [compact layout and safe enhancement guide](docs/demo-profile-enhancement.md) for recognition rules and verification.
+
 ## 2. Team Contributions
 
 | Team member | GitHub username | Branch | Responsibility |

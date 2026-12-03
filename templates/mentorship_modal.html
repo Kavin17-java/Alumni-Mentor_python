@@ -7,7 +7,7 @@
   <div class="modal-mentor"><span class="mini-avatar" data-modal-initials></span><div><strong data-modal-name></strong><p data-modal-employment></p></div></div>
   <form method="post" action="{{ url_for('new_request') }}" data-mentorship-form>
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="alumni_id" data-modal-alumni-id>
-    <label for="mentorship-message">Your message</label><textarea id="mentorship-message" name="message" required minlength="1" maxlength="500" rows="5" placeholder="Hi! I would love some guidance on…" aria-describedby="message-count" data-message-input></textarea>
+    <label for="mentorship-message">Your message</label><textarea id="mentorship-message" name="message" required minlength="1" maxlength="500" rows="4" placeholder="Hi! I would love some guidance on…" aria-describedby="message-count" data-message-input></textarea>
     <div class="message-footer"><span>Be specific, thoughtful and respectful.</span><span id="message-count" data-message-count>0 / 500</span></div>
     <p class="modal-feedback" data-modal-feedback role="status" aria-live="polite"></p>
     <div class="modal-actions"><button type="button" class="net-button secondary" data-close-modal>Cancel</button><button type="submit" class="net-button" data-send-request>Send Request {{ icon('arrow-right') }}</button></div>
