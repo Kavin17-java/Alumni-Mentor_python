@@ -1,3 +1,56 @@
-{% extends 'base.html' %}{% block content %}
+{% extends 'base.html' %}
+{% block content %}
 <section class="hero"><p class="eyebrow">LEARN FROM EXPERIENCE</p><h1>Connect with alumni.<br>Shape your future.</h1><p>Discover mentors, explore career paths and request guidance from graduates who have been there before.</p><a class="button" href="/register">Get started</a> <a class="button outline" href="/login">Log in</a></section>
-<section class="grid"><article class="card"><h2>Discover</h2><p>Search by industry, expertise, role and graduation year.</p></article><article class="card"><h2>Connect</h2><p>Find alumni who have agreed to mentor students.</p></article><article class="card"><h2>Grow</h2><p>Send mentoring requests and follow their progress.</p></article></section>{% endblock %}
+<section class="grid"><article class="card"><h2>Discover</h2><p>Search by industry, expertise, role and graduation year.</p></article><article class="card"><h2>Connect</h2><p>Find alumni who have agreed to mentor students.</p></article><article class="card"><h2>Grow</h2><p>Send mentoring requests and follow their progress.</p></article></section>
+
+<section class="mentoring-guide">
+
+    <p class="guide-tag">YOUR CAREER JOURNEY</p>
+
+    <h2>How mentoring works</h2>
+
+    <p class="guide-intro">
+        Take the first step towards your future with guidance
+        from experienced alumni.
+    </p>
+
+    <div class="grid">
+
+        <article class="card guide-card">
+            <span class="step-number">01</span>
+            <h3>Find your mentor</h3>
+            <p>Explore alumni based on your career interests,
+               skills and preferred industry.</p>
+        </article>
+
+        <article class="card guide-card">
+            <span class="step-number">02</span>
+            <h3>Send a request</h3>
+            <p>Introduce yourself and explain the kind of
+               guidance you are looking for.</p>
+        </article>
+
+        <article class="card guide-card">
+            <span class="step-number">03</span>
+            <h3>Get connected</h3>
+            <p>Once your request is accepted, arrange further
+               communication through mutually shared contact details.</p>
+        </article>
+
+        <article class="card guide-card">
+            <span class="step-number">04</span>
+            <h3>Learn and grow</h3>
+            <p>Continue mentoring through email, online meetings
+               or career discussions outside the platform.</p>
+        </article>
+
+    </div>
+
+    <div class="privacy-note">
+        <h3>Built on respect and privacy</h3>
+        <p>Always respect your mentor's availability and privacy.
+           Share contact information only with mutual consent.</p>
+    </div>
+
+</section>
+{% endblock %}
