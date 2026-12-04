@@ -20,10 +20,10 @@ def test_full_mentoring_workflow(tmp_path):
     assert alumni.post('/profile',data={'section':'education','graduation_year':'2022'}).status_code == 302
     assert student.get('/directory?expertise=Python').status_code == 200
     assert store.suggest_mentors('Python')[0]['id'] == a
-    assert student.post('/requests/new', data={'alumni_id': a, 'message': 'Career advice'}).status_code == 302
+    assert student.post('/requests/new', data={'alumni_id': a, 'message': 'Career advice', 'purpose': 'Career Guidance'}).status_code == 302
     r = store.list_requests(s)[0]['id']
     assert student.post(f'/requests/{r}/status', data={'status': 'accepted'}).status_code == 403
-    assert alumni.post(f'/requests/{r}/status', data={'status': 'accepted'}).status_code == 302
+    assert alumni.post(f'/requests/{r}/status', data={'status': 'accepted', 'methods': 'email', 'shared_email': 'chosen@example.com'}).status_code == 302
     assert store.list_requests(s)[0]['status'] == 'accepted'
     assert student.get('/reports').status_code == 200
     assert store.participation_report()['accepted'] == 1

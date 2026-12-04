@@ -43,7 +43,7 @@ Accounts outside these rules are skipped. In particular, renamed records, change
 
 Only `NULL`, whitespace-only text, empty lists and empty dictionaries count as missing. Zero years of experience is valid and remains unchanged. A nonempty collection is preserved as a whole, including any partially completed entry; the command does not append fictional items into an authored list. If expertise already exists but the skills list is missing, the new list reflects that expertise. Existing skills can likewise supply missing expertise.
 
-The command never changes identity, passwords, activation status, registration dates, sessions or mentorship requests. It never creates accounts, profiles or databases, runs migrations, resets tables, or replaces nonempty professional fields. Unknown JSON fields and supplied professional links remain intact. Preview opens the database read-only. Apply takes a write transaction before reading, so concurrent edits cannot be overwritten between the missing-field check and update. A failure rolls the transaction back. Repeating a successful apply has no further effect unless another field is subsequently missing.
+The command never changes identity, passwords, activation status, registration dates, sessions or mentorship requests. It never creates accounts, profiles or databases, runs migrations, resets tables, or replaces nonempty professional fields in its default missing-only mode. Unknown JSON fields and supplied professional links remain intact. Preview opens the database read-only. Apply takes a write transaction before reading, so concurrent edits cannot be overwritten between the missing-field check and update. A failure rolls the transaction back. Repeating a successful apply has no further effect unless another field is subsequently missing.
 
 The application database was not enhanced as part of implementation. Tests and browser checks used isolated fictional databases; run the command above against your chosen database when desired.
 
@@ -67,3 +67,21 @@ Manual checks:
 - [ ] Confirm passwords, account status, manually created accounts and mentorship history remain unchanged.
 
 Files for this refinement: `static/network.css`, `templates/network_macros.html`, `templates/mentorship_modal.html`, new `demo_profiles.py`, new `enhance_demo_profiles.py`, new `tests/test_demo_enhancement.py`, README/profile-guide updates, this guide and its test/screenshot evidence. The admin portal, authentication, schema and mentorship backend are unchanged. No contact sharing, new request decision workflow, commit, push, merge or deployment is included.
+
+
+## Refresh previously generated wording
+
+New expanded seeds and missing-field enhancement share the same professional descriptions in `demo_profiles.py`. Individual profiles use natural career descriptions and synthetic employers; the general synthetic-data disclaimer is in the README. Reserved example.com resources remain placeholders, and no LinkedIn/GitHub identities are invented.
+
+Preview the optional refresh, then apply the reviewed changes:
+
+```powershell
+.venv\Scripts\python.exe enhance_demo_profiles.py --database "instance/alumni.db" --refresh-generated
+.venv\Scripts\python.exe enhance_demo_profiles.py --database "instance/alumni.db" --refresh-generated --apply
+```
+
+The original missing-only behavior remains the default. With `--refresh-generated`, the same conservative account fingerprint is required, and a nonempty field is eligible only when it exactly equals a value produced by the previous enhancer or expanded seed. `demo_profile_legacy.py` retains those old strings only for comparison; they are never used to populate profiles. Edited text, custom company names, changed collections, unknown fields and supplied links are preserved. Collections are compared as a whole. The command still never writes users, passwords, account status or mentorship tables, never creates an absent database and never runs a migration. Preview is read-only; apply is transactional and repeatable.
+
+No refresh is applied to the working application database automatically. Review the preview for the chosen database before using `--apply`. The existing fingerprint limitations described above still apply.
+
+Refinement verification: **186 passed in 271.93 seconds** using `python -m pytest -v`. See [full pytest results](test-evidence/demo-wording-refinement-results.txt) and [Chrome browser results](test-evidence/demo-wording-refinement-browser-results.txt). Tests cover both earlier generators, read-only refresh previews, preservation of edited fields/manual accounts/passwords/full mentorship records, repeatable updates, hidden historical purposes and encoded email recipients and subject. The run used the existing virtual environment with `PYTEST_ADDOPTS="-p no:cacheprovider --basetemp=instance/pytest-demo-refinement-release"` to keep temporary data inside the workspace. Browser checks additionally verified email subject encoding, Copy Email label restoration and unchanged contact, navigation and responsive flows with no JavaScript page errors.

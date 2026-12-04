@@ -1,1 +1,45 @@
-{% extends 'base.html' %}{% block content %}<h1>Mentoring requests</h1><div class="grid">{% for r in requests %}<article class="card"><span class="badge">{{ r.status }}</span><h2>{{ r.student_name }} → {{ r.alumni_name }}</h2><p>{{ r.message }}</p>{% if current_user and current_user.role == 'alumni' and r.status == 'pending' %}<form action="/requests/{{ r.id }}/status" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button name="status" value="accepted">Accept</button> <button class="outline" name="status" value="rejected">Reject</button></form>{% endif %}</article>{% else %}<p>No requests yet.</p>{% endfor %}</div>{% endblock %}
+{% extends 'network_base.html' %}
+{% from 'network_macros.html' import icon, avatar %}
+{% block title %}{{ 'Received Requests' if current_user.role == 'alumni' else 'My Requests' }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static',filename='mentorship.css') }}"><script defer src="{{ url_for('static',filename='mentorship.js') }}"></script>{% endblock %}
+{% block content %}
+<section class="requests-heading"><p class="eyebrow">GUIDANCE THAT MAKES A DIFFERENCE</p><h1>{{ 'Received Requests' if current_user.role == 'alumni' else 'My Requests' }}</h1><p class="muted">{{ 'Review student goals and choose how you would like to connect.' if current_user.role == 'alumni' else 'Follow your mentorship journey and connect with alumni who can help.' }}</p></section>
+<div class="request-tabs" aria-label="Filter mentorship requests" data-request-tabs>
+{% for key,label in [('all','All Requests'),('pending','Pending'),('accepted','Accepted'),('rejected','Rejected')] %}<a href="?status={{ key }}" data-request-tab="{{ key }}" class="{{ 'current' if key == 'all' else '' }}">{{ label }} <span>{{ requests|length if key == 'all' else counts[key] }}</span></a>{% endfor %}
+</div>
+<div class="request-list" data-request-list>
+{% for r in requests %}{% set p = profiles[r.alumni_id] %}
+<article class="request-card panel" data-request-card="{{ r.status }}">
+  <div class="request-card-header"><div class="request-person">
+    {% if current_user.role == 'student' %}{{ avatar(p) }}{% else %}<span class="student-avatar">{{ r.student_name[:1]|upper }}</span>{% endif %}
+    <div><h2>{{ r.alumni_name if current_user.role == 'student' else r.student_name }}</h2>
+    {% if current_user.role == 'student' %}<p class="muted">{{ p.job_role or 'Alumni mentor' }}{% if p.company %} &middot; {{ p.company }}{% endif %}</p>{% if p.graduation_year %}<p class="muted">Batch of {{ p.graduation_year }}</p>{% endif %}
+    {% else %}<p class="muted">{{ r.student_department or 'Student' }}{% if r.student_batch %} &middot; Batch of {{ r.student_batch }}{% endif %}</p>{% endif %}</div>
+  </div><span class="status-badge {{ r.status }}">{{ icon('check' if r.status == 'accepted' else 'clock' if r.status == 'pending' else 'close') }}{{ r.status|capitalize }}</span></div>
+  <div class="request-purpose">{% if r.purpose %}<strong>{{ r.purpose }}</strong>{% endif %}<time class="muted" datetime="{{ r.created_at }}">Requested {{ r.created_at[:10] }}</time></div>
+  <p class="mini-label">ORIGINAL REQUEST</p><p class="request-message preserve-lines">{{ r.message }}</p>
+  {% if r.status == 'accepted' %}
+    {% if r.acceptance_message %}<div class="response-note"><p class="mini-label">MENTOR'S MESSAGE</p><p class="preserve-lines">{{ r.acceptance_message }}</p></div>{% endif %}
+    <section class="mentor-contacts" aria-label="Shared mentor contact information"><h3>{{ 'Contact Your Mentor' if current_user.role == 'student' else 'Contact details shared with this student' }}</h3>
+    {% if r.shared_methods %}
+      {% if r.shared_email %}<div class="contact-row"><div><span class="mini-label">EMAIL</span><span class="contact-value">{{ r.shared_email }}</span></div>{% if current_user.role == 'student' %}<div class="contact-actions"><button class="net-button secondary" type="button" data-copy="{{ r.shared_email }}" aria-label="Copy email address">Copy Email</button><a class="net-button" href="mailto:{{ r.shared_email|urlencode }}?subject={{ 'AlumniConnect Mentorship'|urlencode }}">Send Email</a></div>{% endif %}</div>{% endif %}
+      {% if r.shared_whatsapp %}<div class="contact-row"><div><span class="mini-label">WHATSAPP</span><span class="contact-value">{{ r.shared_whatsapp }}</span></div>{% if current_user.role == 'student' %}<div class="contact-actions"><button class="net-button secondary" type="button" data-copy="{{ r.shared_whatsapp }}" aria-label="Copy WhatsApp number">Copy</button><a class="net-button" href="https://wa.me/{{ r.shared_whatsapp[1:] }}" target="_blank" rel="noopener noreferrer">Open WhatsApp {{ icon('external') }}</a></div>{% endif %}</div>{% endif %}
+      {% if r.shared_linkedin %}<div class="contact-row"><div><span class="mini-label">LINKEDIN</span><span class="contact-value">{{ r.shared_linkedin }}</span></div>{% if current_user.role == 'student' %}<a class="net-button" href="{{ r.shared_linkedin }}" target="_blank" rel="noopener noreferrer">Open LinkedIn {{ icon('external') }}</a>{% endif %}</div>{% endif %}
+    {% else %}<p class="muted">This request is accepted. Contact information has not yet been provided by the mentor.</p>{% if current_user.role == 'alumni' %}<button class="net-button" type="button" data-response="accepted" data-request-id="{{ r.id }}" data-student-name="{{ r.student_name }}" data-add-contacts="1">Add Contact Information</button>{% endif %}{% endif %}
+    <p class="contact-notice">Further communication takes place outside AlumniConnect. These contact details are shared only for this mentorship request.</p></section>
+    {% if r.responded_at %}<p class="muted response-date">{{ 'Accepted' if r.purpose else 'Contact details added' }} {{ r.responded_at[:10] }}</p>{% endif %}
+  {% elif r.status == 'rejected' %}
+    {% if r.rejection_reason %}<p class="response-note"><strong>Reason:</strong> {{ r.rejection_reason }}</p>{% endif %}
+    {% if r.rejection_message %}<p class="preserve-lines response-note">{{ r.rejection_message }}</p>{% endif %}
+    {% if current_user.role == 'student' %}<p class="muted">The right guidance is still ahead. Explore other mentors whose experience and availability match your goals.</p><a class="net-button secondary" href="/directory">Explore Other Mentors {{ icon('arrow-right') }}</a>{% endif %}
+  {% elif current_user.role == 'alumni' %}
+    <div class="request-actions"><button class="net-button" type="button" data-response="accepted" data-request-id="{{ r.id }}" data-student-name="{{ r.student_name }}">{{ icon('check') }}Accept Request</button><button class="net-button decline-button" type="button" data-response="rejected" data-request-id="{{ r.id }}" data-student-name="{{ r.student_name }}">Decline Request</button></div>
+  {% endif %}
+  {% if current_user.role == 'student' %}<div class="request-profile-link"><a href="/alumni/{{ r.alumni_id }}">View Alumni Profile {{ icon('arrow-right') }}</a></div>{% endif %}
+</article>
+{% endfor %}
+</div>
+<section class="panel request-empty" data-request-empty {% if requests %}hidden{% endif %}><span class="empty-symbol">{{ icon('message') }}</span><h2 data-empty-title>No requests yet</h2><p class="muted" data-empty-message>{{ 'Student mentorship requests will appear here.' if current_user.role == 'alumni' else 'Find an alumni mentor and send your first request.' }}</p>{% if current_user.role == 'student' %}<a class="net-button" href="/directory">Explore Alumni Directory</a>{% endif %}</section>
+<p class="muted copy-feedback" role="status" aria-live="polite" data-copy-feedback></p>
+{% endblock %}
+{% block dialogs %}{% if current_user.role == 'alumni' %}{% include 'mentorship_response_modal.html' %}{% endif %}{% endblock %}

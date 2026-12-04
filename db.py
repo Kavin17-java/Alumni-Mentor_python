@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 from contextlib import contextmanager
 from datetime import date
+from mentorship import PURPOSES, validate_response
 
 
 class SQLiteStore:
@@ -112,40 +113,55 @@ class SQLiteStore:
         ranked.sort(key=lambda pair: (-pair[0], pair[1]['name'].casefold(), pair[1]['id']))
         return [profile for _, profile in ranked]
 
-    def create_request(self, student_id, alumni_id, message):
+    def create_request(self, student_id, alumni_id, message, purpose='Other'):
         student = self.get_user(student_id)
         profile = self.get_profile(alumni_id)
         if not student or student['role'] != 'student' or not student['active'] or not profile or not profile['active']:
             raise ValueError('Request not permitted.')
         if not 1 <= len(message.strip()) <= 500:
             raise ValueError('Message must contain 1 to 500 characters.')
+        if purpose not in PURPOSES:
+            raise ValueError('Choose a purpose of mentorship.')
         with self.connection() as conn:
-            result = conn.execute('''INSERT INTO mentorship_requests(student_id,alumni_id,message)
-                SELECT s.id,p.user_id,? FROM users s JOIN alumni_profiles p ON p.user_id=?
+            result = conn.execute('''INSERT INTO mentorship_requests(student_id,alumni_id,message,purpose)
+                SELECT s.id,p.user_id,?,? FROM users s JOIN alumni_profiles p ON p.user_id=?
                 JOIN users a ON a.id=p.user_id
                 WHERE s.id=? AND s.role='student' AND s.active=1 AND a.role='alumni' AND a.active=1''',
-                                  (message.strip(), alumni_id, student_id))
+                                  (message.strip(), purpose, alumni_id, student_id))
             if result.rowcount != 1:
                 raise ValueError('Request not permitted.')
             return result.lastrowid
 
     def list_requests(self, user_id):
         with self.connection() as conn:
-            rows = conn.execute('''SELECT r.*,s.name AS student_name,a.name AS alumni_name
+            rows = conn.execute('''SELECT r.*,s.name AS student_name,a.name AS alumni_name,
+                s.department AS student_department,s.batch AS student_batch
                 FROM mentorship_requests r JOIN users s ON s.id=r.student_id JOIN users a ON a.id=r.alumni_id
                 WHERE r.student_id=? OR r.alumni_id=? ORDER BY r.id DESC''', (user_id,user_id))
-            return [dict(row) for row in rows]
+            requests = [dict(row) for row in rows]
+            for item in requests:
+                # Private contacts never enter pending or rejected view data.
+                if item['status'] != 'accepted':
+                    for key in ('shared_methods', 'shared_email', 'shared_whatsapp', 'shared_linkedin'):
+                        item[key] = ''
+            return requests
 
-    def update_request_status(self, request_id, alumni_id, status):
+    def update_request_status(self, request_id, alumni_id, status, methods=(), add_contacts=False, **values):
         alumni = self.get_user(alumni_id)
         if not alumni or alumni['role'] != 'alumni' or not alumni['active']:
             raise ValueError('Request not permitted.')
-        if status not in ('accepted','rejected'):
-            raise ValueError('Invalid status.')
+        data = validate_response(status, methods, **values)
+        if add_contacts and status != 'accepted':
+            raise ValueError('Only accepted requests can receive contact details.')
         with self.connection() as conn:
-            result = conn.execute("""UPDATE mentorship_requests SET status=? WHERE id=? AND alumni_id=? AND status='pending'
+            required_status = 'accepted' if add_contacts else 'pending'
+            legacy_only = " AND shared_methods='' AND shared_email='' AND shared_whatsapp='' AND shared_linkedin=''" if add_contacts else ''
+            assignments = ','.join(key + '=?' for key in data)
+            result = conn.execute(f"""UPDATE mentorship_requests SET status=?,{assignments},
+                responded_at=COALESCE(responded_at,CURRENT_TIMESTAMP)
+                WHERE id=? AND alumni_id=? AND status=? {legacy_only}
                 AND EXISTS(SELECT 1 FROM users WHERE id=mentorship_requests.alumni_id AND role='alumni' AND active=1)""",
-                                  (status, request_id, alumni_id))
+                                  (status, *data.values(), request_id, alumni_id, required_status))
             if result.rowcount != 1:
                 raise ValueError('Request not found or cannot be updated.')
 
@@ -233,7 +249,9 @@ class SQLiteStore:
             return users
 
     def monitor_requests(self, status='', q=''):
-        sql = '''SELECT r.*,s.name AS student_name,a.name AS alumni_name FROM mentorship_requests r
+        # Explicit monitoring projection: never fetch per-student shared contacts.
+        sql = '''SELECT r.id,r.student_id,r.alumni_id,r.message,r.status,r.created_at,r.purpose,
+                 s.name AS student_name,a.name AS alumni_name FROM mentorship_requests r
                  JOIN users s ON s.id=r.student_id JOIN users a ON a.id=r.alumni_id WHERE 1=1'''
         params = []
         if status in ('pending', 'accepted', 'rejected'):

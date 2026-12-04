@@ -10,7 +10,7 @@ button,.button{display:inline-flex;align-items:center;justify-content:center;gap
 .button:hover,button:hover{box-shadow:0 4px 14px #4664e924;transform:translateY(-1px);text-decoration:none}
 .button.secondary,button.secondary{background:white;border-color:#dce2ed;color:#526078}
 .icon{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
-.sidebar{width:252px;background:var(--navy);position:fixed;inset:0 auto 0 0;color:#a2aec6;padding:32px 20px 22px;display:flex;flex-direction:column;z-index:40}
+.sidebar{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;width:252px;background:var(--navy);position:fixed;inset:0 auto 0 0;color:#a2aec6;padding:32px 20px 22px;display:flex;flex-direction:column;z-index:40}
 .brand{display:flex;align-items:center;font-size:21px;font-weight:700;letter-spacing:-.8px;color:white;white-space:nowrap;padding:0 3px}
 .brand>span:last-child{font-weight:400;color:#a7b6f6}
 .brand-mark{display:inline-flex;align-items:center;justify-content:center;width:33px;height:35px;background:linear-gradient(145deg,#7690ff,#6e54d5);border-radius:10px;margin-right:9px;font-size:28px;font-style:italic;letter-spacing:-2px}
@@ -224,3 +224,6 @@ h1{font-size:25px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}
 }
 
+
+/* Keep short viewport navigation scrollable without squeezing its links. */
+.sidebar>nav,.sidebar>.brand,.sidebar-caption,.sidebar-bottom{flex-shrink:0}

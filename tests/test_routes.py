@@ -39,6 +39,6 @@ def test_request_validation():
     client.post('/login',data={'email':'s@example.com','password':'Password123'})
     client.post('/requests/new',data={'alumni_id':'2','message':''})
     store.create_request.assert_not_called()
-    client.post('/requests/new',data={'alumni_id':'2','message':'Advice'})
-    store.create_request.assert_called_once_with(1,2,'Advice')
+    client.post('/requests/new',data={'alumni_id':'2','message':'Advice','purpose':'Career Guidance'})
+    store.create_request.assert_called_once_with(1,2,'Advice','Career Guidance')
     assert client.post('/requests/1/status',data={'status':'accepted'}).status_code == 403

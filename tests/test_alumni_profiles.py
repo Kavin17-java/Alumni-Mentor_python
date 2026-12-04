@@ -246,7 +246,7 @@ def test_modal_request_submission_status_duplicate_and_csrf(network):
     app, store, ids, make_client = network
     student = make_client()
     headers = {'X-Requested-With':'XMLHttpRequest'}
-    data = {'alumni_id':ids['alumni'],'message':'Please guide me on internships.'}
+    data = {'alumni_id':ids['alumni'],'message':'Please guide me on internships.','purpose':'Internship Preparation'}
     assert student.post('/requests/new',data={**data,'message':'   '},headers=headers).status_code == 400
     assert student.post('/requests/new',data={**data,'message':'x'*501},headers=headers).status_code == 400
     response = student.post('/requests/new',data=data,headers=headers)
@@ -262,7 +262,7 @@ def test_modal_request_submission_status_duplicate_and_csrf(network):
     assert make_client('admin').post(f'/requests/{record["id"]}/status',data={'status':'accepted'}).status_code == 403
     assert make_client('other').post(f'/requests/{record["id"]}/status',data={'status':'accepted'}).status_code == 302
     assert store.list_requests(ids['student'])[0]['status'] == 'pending'
-    assert make_client('alumni').post(f'/requests/{record["id"]}/status',data={'status':'accepted'}).status_code == 302
+    assert make_client('alumni').post(f'/requests/{record["id"]}/status',data={'status':'accepted','methods':'email','shared_email':'chosen@example.com'}).status_code == 302
     assert 'Request accepted' in student.get(f'/alumni/{ids["alumni"]}').text
     assert student.post('/requests/new',data={**data,'alumni_id':ids['inactive']},headers=headers).status_code == 400
     app.config['CSRF_ENABLED'] = True

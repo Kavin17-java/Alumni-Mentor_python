@@ -43,9 +43,15 @@ def migrate(path):
         for statement in schema.split(';'):
             if statement.strip():
                 conn.execute(statement)
+        request_columns = {r[1] for r in conn.execute('PRAGMA table_info(mentorship_requests)')}
+        for column in ('purpose', 'acceptance_message', 'shared_methods', 'shared_email',
+                       'shared_whatsapp', 'shared_linkedin', 'rejection_reason', 'rejection_message', 'responded_at'):
+            if column not in request_columns:
+                definition = 'TEXT' if column == 'responded_at' else "TEXT NOT NULL DEFAULT ''"
+                conn.execute(f'ALTER TABLE mentorship_requests ADD COLUMN {column} {definition}')
         if conn.execute('PRAGMA foreign_key_check').fetchall():
             raise ValueError('Migration found invalid foreign keys; no changes were saved.')
-        conn.execute('PRAGMA user_version=2')
+        conn.execute('PRAGMA user_version=3')
         conn.commit()
     except Exception:
         conn.rollback()

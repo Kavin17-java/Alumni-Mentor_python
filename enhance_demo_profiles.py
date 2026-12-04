@@ -1,7 +1,8 @@
-"""Opt-in, missing-fields-only enhancement of recognized fictional seed alumni.
+"""Opt-in enhancement of recognized synthetic seed alumni.
 
 Preview: python enhance_demo_profiles.py
 Apply:   python enhance_demo_profiles.py --apply
+Refresh old generated wording: python enhance_demo_profiles.py --refresh-generated --apply
 """
 import argparse
 import json
@@ -34,7 +35,7 @@ def recognized_seed(row, record):
     return check_password_hash(row['password_hash'], 'DemoPass123')
 
 
-def enhance(path, apply=False):
+def enhance(path, apply=False, refresh_generated=False):
     """No account inserts, schema changes, status changes or mentorship writes."""
     path = Path(path).resolve()
     if not path.is_file():
@@ -61,6 +62,10 @@ def enhance(path, apply=False):
             if not isinstance(details, dict):
                 raise ValueError('Invalid profile details; no enhancements saved.')
             defaults = professional_example(record)
+            previous = []
+            if refresh_generated:
+                from demo_profile_legacy import legacy_professional_example, legacy_expanded_profile
+                previous = [legacy_professional_example(record), legacy_expanded_profile(record)]
             # Mirror authored expertise instead of inventing a conflicting skill list.
             if not missing(row['expertise']):
                 defaults['skills'] = [skill.strip() for skill in row['expertise'].split(',') if skill.strip()]
@@ -70,7 +75,8 @@ def enhance(path, apply=False):
             filled = []
             for field, value in defaults.items():
                 existing = row[field] if field in RELATIONAL_FIELDS else details.get(field)
-                if not missing(existing) or missing(value):
+                generated = refresh_generated and any(field in old and existing == old[field] for old in previous)
+                if (not missing(existing) and not generated) or missing(value) or existing == value:
                     continue
                 if field in RELATIONAL_FIELDS:
                     relational[field] = value
@@ -104,9 +110,11 @@ def main(argv=None):
     parser.add_argument('--database', default=os.environ.get('DATABASE_PATH', str(Path(__file__).parent / 'instance' / 'alumni.db')),
                         help='Existing SQLite database (defaults to DATABASE_PATH or instance/alumni.db).')
     parser.add_argument('--apply', action='store_true', help='Fill missing demo fields. Without this flag, preview only.')
+    parser.add_argument('--refresh-generated', action='store_true',
+                        help='Also replace exact matches to older generated demo fields; preserve edited values.')
     args = parser.parse_args(argv)
     try:
-        result = enhance(args.database, apply=args.apply)
+        result = enhance(args.database, apply=args.apply, refresh_generated=args.refresh_generated)
     except (ValueError, sqlite3.Error, TypeError) as exc:
         parser.exit(1, f'Enhancement stopped: {exc}\n')
     action = 'Updated' if args.apply else 'Would update'
@@ -116,7 +124,7 @@ def main(argv=None):
     if result['skipped']:
         print(f"Skipped {len(result['skipped'])} accounts that did not match the conservative seed fingerprint.")
     if not args.apply:
-        print('Preview only; no records changed. Add --apply to save these missing fields.')
+        print('Preview only; no records changed. Add --apply to save the listed fields.')
     return 0
 
 

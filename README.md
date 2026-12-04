@@ -1,5 +1,9 @@
 # AlumniConnect
 
+Version 1.1.0 adds purpose-based mentorship requests, private mentor contact sharing, acceptance and decline dialogs, status dashboards and consistent role navigation. See the [mentorship enhancement guide](docs/mentorship-enhancements.md) for migration, testing, complete file inventory and manual checks.
+
+Demo-data disclaimer: demonstration alumni identities, employers, career histories, qualifications and achievements are synthetic and provided for academic demonstration. They do not represent verified individuals or employment records. Reserved example.com links are placeholders.
+
 ### Alumni Network and Career Mentoring System
 
 AlumniConnect is a web application developed as part of the Computational Thinking and Problem Solving with Python course. It helps students connect with alumni for career guidance, skill development and mentoring.
@@ -25,6 +29,8 @@ Admin Management setup, migration commands, full file inventory, test evidence, 
 Feature 2: Detailed Alumni Profiles and Directory Enhancements ? setup, full file inventory, tests, screenshots and manual checklist: [profile guide](docs/alumni-profiles.md). No new migration is required.
 
 Existing fictional seed profiles can be enhanced without replacing nonempty information: preview with `.venv\Scripts\python.exe enhance_demo_profiles.py`, then apply with `.venv\Scripts\python.exe enhance_demo_profiles.py --apply`. See the [compact layout and safe enhancement guide](docs/demo-profile-enhancement.md) for recognition rules and verification.
+
+To refresh wording in previously generated demo profiles, preview with `.venv\Scripts\python.exe enhance_demo_profiles.py --refresh-generated`, then apply with `.venv\Scripts\python.exe enhance_demo_profiles.py --refresh-generated --apply`. Add `--database "path/to/alumni.db"` to select an existing database. Only exact matches to older generated fields on recognized seed accounts are replaced; edited fields, other accounts, passwords and mentorship history are preserved.
 
 ## 2. Team Contributions
 

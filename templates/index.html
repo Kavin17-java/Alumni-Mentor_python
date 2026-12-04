@@ -1,6 +1,10 @@
 {% extends 'base.html' %}
 {% block content %}
-<section class="hero"><p class="eyebrow">LEARN FROM EXPERIENCE</p><h1>Connect with alumni.<br>Shape your future.</h1><p>Discover mentors, explore career paths and request guidance from graduates who have been there before.</p><a class="button" href="/register">Get started</a> <a class="button outline" href="/login">Log in</a></section>
+<section class="hero"><p class="eyebrow">LEARN FROM EXPERIENCE</p><h1>Connect with alumni.<br>Shape your future.</h1><p>Discover mentors, explore career paths and request guidance from graduates who have been there before.</p><div class="hero-actions">
+{% if not current_user %}<a class="button" href="/register">Get started</a><a class="button outline" href="/login">Login</a>
+{% elif current_user.role == 'student' %}<a class="button" href="/directory">Explore Alumni Directory</a><a class="button outline" href="/requests">My Requests</a>
+{% elif current_user.role == 'alumni' %}<a class="button" href="/profile">My Profile</a><a class="button outline" href="/requests">Received Requests</a>
+{% else %}<a class="button" href="/admin/">Admin Dashboard</a>{% endif %}</div></section>
 <section class="grid"><article class="card"><h2>Discover</h2><p>Search by industry, expertise, role and graduation year.</p></article><article class="card"><h2>Connect</h2><p>Find active alumni in your mentoring community.</p></article><article class="card"><h2>Grow</h2><p>Send mentoring requests and follow their progress.</p></article></section>
 
 <section class="mentoring-guide">

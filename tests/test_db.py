@@ -40,7 +40,7 @@ def test_requests_reports(sample):
         db.create_request(s,a,'Again')
     with pytest.raises(ValueError):
         db.update_request_status(r,b,'accepted')
-    db.update_request_status(r,a,'accepted')
+    db.update_request_status(r,a,'accepted',methods=['email'],shared_email='chosen@example.com')
     assert db.list_requests(s)[0]['status'] == 'accepted'
     assert db.participation_report()['accepted'] == 1
     with pytest.raises(ValueError):

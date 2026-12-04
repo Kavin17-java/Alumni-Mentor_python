@@ -1,0 +1,14 @@
+{% set links = [('home', '/', 'Home')] %}
+{% if current_user and current_user.role == 'admin' %}
+  {% set links = [('admin.overview', '/admin/', 'Admin Dashboard')] %}
+{% elif current_user and current_user.role == 'student' %}
+  {% set links = links + [('directory', '/directory', 'Alumni Directory'), ('requests_page', '/requests', 'My Requests')] %}
+{% elif current_user and current_user.role == 'alumni' %}
+  {% set links = links + [('profile', '/profile', 'My Profile'), ('requests_page', '/requests', 'Received Requests')] %}
+{% else %}
+  {% set links = links + [('login', '/login', 'Login'), ('register', '/register', 'Register')] %}
+{% endif %}
+{% for endpoint, href, label in links %}
+  <a href="{{ href }}" {% if request.endpoint == endpoint %}class="current" aria-current="page"{% endif %}>{{ label }}</a>
+{% endfor %}
+{% if current_user %}<form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="nav-logout" type="submit">Logout</button></form>{% endif %}

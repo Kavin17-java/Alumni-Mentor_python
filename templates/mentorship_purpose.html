@@ -1,0 +1,5 @@
+<label for="{{ purpose_id|default('mentorship-purpose') }}">Purpose of Mentorship</label>
+<select id="{{ purpose_id|default('mentorship-purpose') }}" name="purpose" required>
+  <option value="">Select a purpose</option>
+  {% for purpose in mentorship_purposes %}<option value="{{ purpose }}">{{ purpose }}</option>{% endfor %}
+</select>

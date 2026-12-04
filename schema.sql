@@ -17,6 +17,11 @@ CREATE TABLE IF NOT EXISTS mentorship_requests (
  id INTEGER PRIMARY KEY, student_id INTEGER NOT NULL REFERENCES users(id),
  alumni_id INTEGER NOT NULL REFERENCES alumni_profiles(user_id), message TEXT NOT NULL,
  status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','accepted','rejected')),
- created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE(student_id,alumni_id)
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ purpose TEXT NOT NULL DEFAULT '', acceptance_message TEXT NOT NULL DEFAULT '',
+ shared_methods TEXT NOT NULL DEFAULT '', shared_email TEXT NOT NULL DEFAULT '',
+ shared_whatsapp TEXT NOT NULL DEFAULT '', shared_linkedin TEXT NOT NULL DEFAULT '',
+ rejection_reason TEXT NOT NULL DEFAULT '', rejection_message TEXT NOT NULL DEFAULT '',
+ responded_at TEXT, UNIQUE(student_id,alumni_id)
 );
 CREATE INDEX IF NOT EXISTS idx_requests_alumni ON mentorship_requests(alumni_id);
