@@ -131,6 +131,32 @@ def test_multiple_methods_message_escaping_and_repeated_response_protection(syst
     assert store.list_requests(ids['student'])[0] == record
 
 
+@pytest.mark.parametrize('role', ['student', 'alumni'])
+@pytest.mark.parametrize('methods', [('email',), ('whatsapp',), ('linkedin',), ('email', 'whatsapp', 'linkedin')])
+def test_shared_contact_actions_are_only_shown_to_students(system, role, methods):
+    request_id = pending(system)
+    contacts = {'email': 'chosen-mentor@example.org', 'whatsapp': '+919876543210',
+                'linkedin': 'https://linkedin.com/in/example-mentor'}
+    response = respond(system, request_id, methods=list(methods), acceptance_message='Happy to mentor you.',
+                       **{'shared_' + method: value for method, value in contacts.items()})
+    assert response.status_code == 200 and 'Request updated.' in response.text
+    html = system[3](role).get('/requests').text
+    assert 'Happy to mentor you.' in html
+    assert 'These contact details are shared only for this mentorship request.' in html
+    heading = 'Contact Your Mentor' if role == 'student' else 'Contact details shared with this student'
+    assert heading in html
+    actions = {
+        'email': ('>Copy Email</button>', '>Send Email</a>', 'href="mailto:'),
+        'whatsapp': ('>Copy</button>', 'Open WhatsApp', 'href="https://wa.me/'),
+        'linkedin': ('Open LinkedIn', 'href="' + contacts['linkedin'] + '"'),
+    }
+    for method, value in contacts.items():
+        assert (value in html) == (method in methods)
+        for action in actions[method]:
+            assert (action in html) == (role == 'student' and method in methods)
+    assert ('data-copy=' in html) == (role == 'student' and bool({'email', 'whatsapp'}.intersection(methods)))
+
+
 def test_unselected_contact_fields_are_not_saved(system):
     request_id = pending(system)
     respond(system, request_id, shared_whatsapp='+919999999999', shared_linkedin='https://linkedin.com/in/unselected')
@@ -199,7 +225,10 @@ def test_nonaccepted_requests_never_render_contact_fields_even_with_stale_data(s
         conn.execute('''UPDATE mentorship_requests SET status=?,shared_methods='email',
                         shared_email='stale-private@example.org' WHERE id=?''', (status, request_id))
     for role in ('student', 'alumni'):
-        assert 'stale-private@example.org' not in client(role).get('/requests').text
+        html = client(role).get('/requests').text
+        assert 'stale-private@example.org' not in html
+        assert 'data-copy=' not in html and 'mailto:' not in html
+        assert 'Open WhatsApp' not in html and 'Open LinkedIn' not in html
     assert store.list_requests(ids['student'])[0]['shared_methods'] == ''
 
 
@@ -214,6 +243,8 @@ def test_legacy_accepted_request_can_receive_contacts_only_from_owner(system):
         purpose_row = html.split('<div class="request-purpose">', 1)[1].split('</div>', 1)[0]
         assert '<strong>' not in purpose_row and before['created_at'][:10] in purpose_row
         assert 'Purpose not recorded' not in html
+        assert 'data-copy=' not in html and 'mailto:' not in html
+        assert 'Open WhatsApp' not in html and 'Open LinkedIn' not in html
     assert 'Contact information has not yet been provided' in client().get('/requests').text
     assert 'Add Contact Information' in client('alumni').get('/requests').text
     respond(system, request_id, role='other_alumni', add_contacts='1')
