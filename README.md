@@ -1,90 +1,63 @@
 # AlumniConnect
 
-Version 1.1.0 adds purpose-based mentorship requests, private mentor contact sharing, acceptance and decline dialogs, status dashboards and consistent role navigation. See the [mentorship enhancement guide](docs/mentorship-enhancements.md) for migration, testing, complete file inventory and manual checks.
+Alumni Network and Career Mentoring System, developed for the Computational Thinking and Problem Solving with Python course.
 
-Demo-data disclaimer: demonstration alumni identities, employers, career histories, qualifications and achievements are synthetic and provided for academic demonstration. They do not represent verified individuals or employment records. Reserved example.com links are placeholders.
+**Upcoming final release: v2.0.0.** This version is planned; no release or tag has been created as part of this documentation update.
 
-### Alumni Network and Career Mentoring System
+## Overview and objectives
 
-AlumniConnect is a web application developed as part of the Computational Thinking and Problem Solving with Python course. It helps students connect with alumni for career guidance, skill development and mentoring.
+AlumniConnect helps students find alumni mentors for career guidance, higher studies, internships and technical learning. It brings professional profiles, mentorship requests and account administration into one web application.
 
-**Live website:** [AlumniConnect](https://alumni-mentor-python.onrender.com)
+The project objectives are to practise Python web development and relational databases, provide useful role-based workflows, protect private contact information, and develop testing and GitHub collaboration skills. It is a first-year B.Tech academic prototype. Mentor suggestions use keyword matching, rather than an AI recommendation model.
 
-## 1. Features
+Demonstration identities, employers, qualifications, career histories and achievements are synthetic. They are not verified personal records. Reserved `example.com` resources are placeholders.
 
-- Student registration and shared Student, Alumni and Admin login/logout.
-- Admin-created alumni accounts, account activation and secure password resets.
-- Alumni professional profiles with seven independently editable sections.
-- Professional alumni directory with rich cards, eight search filters and keyword mentor suggestions.
-- Dedicated alumni pages with a professional header and seven accessible profile sections.
-- Mentorship request dialog with validation, character count and existing request status.
-- Mentor suggestions based on student interests and alumni expertise.
-- Mentorship requests with pending, accepted and rejected statuses.
-- Admin overview, mentorship monitoring, Chart.js analytics and aggregate CSV export.
-- Admin-controlled directory visibility through account activation.
-- Password hashing, input validation and role-based access.
+## Functionalities by role
 
-Admin Management setup, migration commands, full file inventory, test evidence, manual checks and Render configuration: [admin guide](docs/admin-management.md).
+| Role | Available functionality |
+| --- | --- |
+| Student | Register, log in, search the alumni directory, view detailed profiles, request mentorship with a purpose and message, track request status, and use explicitly shared contacts after acceptance. |
+| Alumni | Log in using an admin-created account, edit their own professional profile, review Received Requests, accept or decline requests, and choose which contact details to share. |
+| Admin | Use the administration portal to create alumni, manage student/alumni accounts, edit alumni profiles, reset passwords, control activation, monitor requests and view participation reports. |
 
-Feature 2: Detailed Alumni Profiles and Directory Enhancements ? setup, full file inventory, tests, screenshots and manual checklist: [profile guide](docs/alumni-profiles.md). No new migration is required.
+All roles use the same login page. Public registration creates student accounts only. Students land in the directory, alumni in their profile editor, and administrators in the admin portal.
 
-Existing fictional seed profiles can be enhanced without replacing nonempty information: preview with `.venv\Scripts\python.exe enhance_demo_profiles.py`, then apply with `.venv\Scripts\python.exe enhance_demo_profiles.py --apply`. See the [compact layout and safe enhancement guide](docs/demo-profile-enhancement.md) for recognition rules and verification.
+### Admin management
 
-To refresh wording in previously generated demo profiles, preview with `.venv\Scripts\python.exe enhance_demo_profiles.py --refresh-generated`, then apply with `.venv\Scripts\python.exe enhance_demo_profiles.py --refresh-generated --apply`. Add `--database "path/to/alumni.db"` to select an existing database. Only exact matches to older generated fields on recognized seed accounts are replaced; edited fields, other accounts, passwords and mentorship history are preserved.
+The portal provides community counts, recent activity, searchable account lists and a five-step alumni creation form. Admins can activate/deactivate accounts and reset passwords; previous sessions are revoked and mentorship history is preserved. Reports include Chart.js visualizations and an aggregate CSV export. Monitoring is read-only: admins cannot accept requests for alumni and do not receive privately shared mentor contacts in monitoring or exports.
 
-## 2. Team Contributions
+### Alumni directory and detailed profiles
 
-| Team member | GitHub username | Branch | Responsibility |
-| --- | --- | --- | --- |
-| Kathyayini Ravikumar | `kathyayini2101-pro` | `feature/database` | SQLite database, schema, sample data and database testing |
-| Karthikeyini | `kar20thiv-creator` | `feature/frontend` | HTML templates, CSS, user interface and frontend testing |
-| Kavin R | `Kavin17-java` | `feature/backend` | Flask routes, authentication, validation, mentorship workflow and backend testing |
+The directory supports name, industry, skills/expertise, company, designation, department, graduation year and mentorship-interest filters. It displays active alumni only, with keyword mentor suggestions and responsive cards.
 
-All three members contributed to the project through individual branches, commits, pull requests, peer reviews and testing.
+Profiles have seven sections: Overview, Education, Work Experience, Skills & Expertise, Professional Highlights, Mentorship Areas and Professional Links. They support optional photographs, employment history, skills/tools, certifications, achievements, projects and professional links. Missing information has an empty state or is omitted. Alumni edit their own profiles; administrators can edit any alumni profile. Account activation controls directory visibility.
 
-Detailed contributions: [Database](docs/database.md), [Frontend](docs/frontend.md), [Backend](docs/backend.md).
+### Mentorship and private contact sharing
 
-## 3. Technologies Used
+Students select one of eight purposes and enter a message of 1-500 characters. Duplicate requests to the same mentor are blocked. Request pages show Pending, Accepted and Rejected filters.
+
+On acceptance, the receiving alumnus selects at least one valid email, WhatsApp number or LinkedIn profile to share, with an optional message. Login emails are never shared automatically. Only the requesting student sees Copy Email, Send Email, WhatsApp copy/open and Open LinkedIn actions, and only after acceptance with shared contacts. Alumni see the shared details and confirmation without actions that contact themselves.
+
+Declining allows an optional reason and message. Pending/rejected requests never display shared contacts. Older accepted requests without contacts show an explanation; only their receiving alumnus can add contacts once. Private details are available only to the two participants on their request pages, not in the directory, unrelated accounts, admin monitoring or exports. Communication then takes place outside AlumniConnect; there is no internal chat or automatic email delivery.
+
+## Technologies used
 
 | Technology | Purpose |
 | --- | --- |
-| Python and Flask | Application logic and backend |
-| SQLite | Database management |
-| HTML, CSS and Jinja | Frontend |
-| Git and GitHub | Version control and collaboration |
-| pytest | Automated testing |
-| GitHub Actions | Continuous integration |
-| Render and Gunicorn | Web application hosting |
+| Python, Flask and Werkzeug | Routes, validation, sessions and password hashing |
+| SQLite and SQL | Account, profile and mentorship storage |
+| HTML, CSS, JavaScript and Jinja | Responsive pages, templates, dialogs and browser interactions |
+| Chart.js | Admin report charts |
+| pytest | Automated unit, route, integration and regression tests |
+| Git, GitHub and GitHub Actions | Version control, pull requests, review and continuous integration |
+| Gunicorn and Render | Deployment configuration |
 | Visual Studio Code | Development environment |
 
-## 4. Project Structure
+## Installation and local execution
 
-```text
-Alumni-Mentor_python/
-├── app.py
-├── routes.py
-├── db.py
-├── schema.sql
-├── seed.py
-├── seed_expanded.py
-├── requirements.txt
-├── templates/
-├── static/
-├── tests/
-├── docs/
-├── .github/workflows/tests.yml
-└── README.md
-```
-
-The SQLite database retains three main tables with expanded account and professional profile fields: `users`, `alumni_profiles` and `mentorship_requests`. The database file is created locally and is not tracked by Git.
-
-## 5. Running the Project Locally
-
-Install Python 3.12 and Git. Run the following commands in Windows PowerShell:
+Install Python 3.12 and Git. Clone or download this repository from GitHub, then open PowerShell in the project folder. GitHub Actions uses Python 3.12; the final local test environment is recorded in [Testing and verification](docs/testing.md).
 
 ```powershell
-git clone https://github.com/Kavin17-java/Alumni-Mentor_python.git
-cd Alumni-Mentor_python
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 .venv\Scripts\python.exe -m flask --app app init-db
@@ -92,73 +65,78 @@ python -m venv .venv
 .venv\Scripts\python.exe app.py
 ```
 
-Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in a browser.
+Replace the example admin email with your own local account address. Administrator creation prompts twice for a hidden password; do not put passwords in commands or commit them. Create the administrator once. Students register in the browser; administrators create alumni through Add Alumni.
 
-Administrator initialization prompts twice for a hidden password. Existing installations should back up their database before startup; see the migration guide. Optional `python seed_expanded.py` creates 5 fictional students, 15 fictional alumni and 10 sample requests in a fresh demo database. One alumnus is inactive to demonstrate admin-controlled visibility. Repeated seeding preserves existing records.
+Open [http://127.0.0.1:5000](http://127.0.0.1:5000). Stop the development server with `Ctrl+C`. On Linux/macOS, use `.venv/bin/python` instead of `.venv\Scripts\python.exe`.
 
-### Demo Accounts
+The default database is `instance/alumni.db`; `DATABASE_PATH` can select another file. Startup also applies the repeatable migration. The current schema version is 3, with three main tables: `users`, `alumni_profiles` and `mentorship_requests`. Back up an existing database before starting an updated application. See [admin operations](docs/admin-management.md) for backup and deployment instructions.
 
-| Role | Email | Demo password |
-| --- | --- | --- |
-| Student | `student@example.com` | `DemoPass123` |
-| Alumni | `asha@example.com` | `DemoPass123` |
-| Alumni | `ravi@example.com` | `DemoPass123` |
+Optional: run `.venv\Scripts\python.exe seed_expanded.py` against a separate local demonstration database. It adds fictional students, alumni and sample requests without overwriting existing accounts. Seed credentials are public test fixtures and must never be used for real accounts. [Demo profile maintenance](docs/demo-profile-enhancement.md) explains the optional preview/apply tools; normal startup does not enrich existing profiles automatically.
 
-These credentials are for fictional demonstration accounts only. Do not use real personal information or passwords on the public demo.
+## Automated testing
 
-## 6. Testing
-
-Individual modules were tested using pytest before integration. Integration tests were added to check the interaction between the Flask backend and SQLite database.
-
-| Test file | Purpose |
-| --- | --- |
-| `test_smoke.py` | Basic application response |
-| `test_db.py` | Database operations |
-| `test_routes.py` | Backend functionality and validation |
-| `test_frontend.py` | Frontend rendering |
-| `test_integration.py` | Combined backend and database functionality |
-| `test_admin.py` | Admin permissions, profiles, activation, credentials, analytics, migrations and seed preservation |
-| `test_alumni_profiles.py` | Directory, seven-section profiles, filters, privacy, safe links, permissions and requests |
-
-**Feature 2 complete suite: 95 passed in 70.00 seconds.** [Full result](docs/test-evidence/alumni-profiles-results.txt). Desktop, tablet and mobile Chrome checks passed with no JavaScript errors.
-
-**Admin Management automated test result: 47 passed.** Full output is in [admin-results.txt](docs/test-evidence/admin-results.txt). Browser checks covered desktop/mobile layouts and the interactive creation flow.
-
-Run all tests using:
+Run the complete suite from the project folder:
 
 ```powershell
-.venv\Scripts\python.exe -m pytest -v
+.venv\Scripts\python.exe -m pytest -q
 ```
 
-Test records are available in [docs/test-evidence](docs/test-evidence/). GitHub Actions runs pytest automatically on pushes and pull requests. Full manual verification of the deployed website remains part of the final demonstration preparation.
+If the system temporary folder is inaccessible, use a fresh workspace-local directory:
 
-## 7. GitHub Collaboration and Version Control
+```powershell
+.venv\Scripts\python.exe -m pytest -q --basetemp=instance/pytest-local-check -p no:cacheprovider
+```
 
-The team developed the project using separate feature branches and integrated the modules in the following order:
+Use the temporary path only for disposable test data: pytest clears an existing `--basetemp` directory. This option changes temporary storage and caching, not test selection.
 
-1. Initial project setup.
-2. SQLite database development and integration.
-3. Flask backend development and integration.
-4. Frontend development and complete application integration.
-5. Expanded sample data, final automated testing and deployment.
-6. Final documentation.
+**Final local run (4 December 2026): 194 passed in 117.91 seconds.** All manual checks for Student, Alumni and Admin are recorded as passed based on user confirmation received on 4 December 2026, including the alumni self-email correction. The coverage summary, manual results and regression record are maintained in [Testing and verification](docs/testing.md), with [actual final pytest output](docs/test-evidence/final-results.txt). Historical feature-stage totals are not the current submission result.
 
-Git commands used include `git clone`, `git status`, `git switch`, `git add`, `git commit`, `git push`, `git pull`, `git fetch`, `git merge` and `git log`.
+## Team contributions
 
-Pull requests, peer reviews and automated tests were used during feature integration. Commit history records the development milestones. Branch protection for final and future changes is intended to require a pull request, peer approval and passing CI checks.
+The following responsibilities preserve the existing team record.
 
-## 8. Prompt Engineering
+| Team member | GitHub username | Branch | Responsibility |
+| --- | --- | --- | --- |
+| Kathyayini Ravikumar | `kathyayini2101-pro` | `feature/database` | SQLite database, schema, sample data and database testing |
+| Karthikeyini | `kar20thiv-creator` | `feature/frontend` | HTML templates, CSS, user interface and frontend testing |
+| Kavin R | `Kavin17-java` | `feature/backend` | Flask routes, authentication, validation, mentorship workflow and backend testing |
 
-As part of the course requirements, prompt engineering was incorporated into the development process. Structured prompts with clear objectives, technical requirements and expected outputs were used to support project planning, implementation, debugging, test case generation and documentation.
+All three members contributed through individual branches, commits, pull requests, peer reviews and testing. Detailed existing records: [Database](docs/database.md), [Frontend](docs/frontend.md), [Backend](docs/backend.md). Later project enhancements are documented by feature without assigning new individual contributions.
 
-The team refined prompts when needed and evaluated AI-assisted outputs through local execution, pytest, GitHub Actions and peer reviews. This approach helped develop effective prompting, problem-solving and responsible AI usage skills alongside collaborative software development.
+## GitHub collaboration and continuous integration
 
-## 9. Deployment
+Development integrated the database, Flask backend and frontend through the feature branches listed above. Subsequent work used `feature/admin-management`, `feature/alumni-profiles` and `feature/mentorship-enhancements`.
 
-AlumniConnect is deployed on Render using the `main` branch, Python and Gunicorn.
+The collaboration workflow is to create a feature branch, make focused changes, run pytest, open a pull request, obtain peer review, address feedback and integrate the reviewed work. Git history and pull requests provide the development record. Required peer approvals and branch protection depend on repository settings and are not asserted by this documentation.
 
-- Build command: `pip install -r requirements.txt`
-- Start command: `gunicorn app:app --workers 1 --bind 0.0.0.0:$PORT`
-- Set a stable `SECRET_KEY`, `SESSION_COOKIE_SECURE=true`, and `DATABASE_PATH` on a persistent disk. Initialize the administrator through the running service Shell. See the [Render configuration guide](docs/admin-management.md#render-configuration).
+[GitHub Actions](.github/workflows/tests.yml) installs `requirements.txt` and runs the full pytest suite on pushes and pull requests using Python 3.12. The final local result does not claim a new remote Actions run. This documentation update does not commit, push, merge or create a release.
 
-The application uses SQLite. On free Render hosting, local database changes may be lost when the service restarts or redeploys. Run the optional seed script only for a fictional demo; it cannot preserve records across ephemeral filesystem replacement. This project is an educational prototype, not a production alumni service.
+## Prompt engineering and AI assistance
+
+The project used structured prompts to support planning, code drafting, debugging, test design and documentation. Prompts specified the task, roles, constraints and expected output, then were refined using errors and review feedback. AI assistance, including Codex for the contact-action correction and this documentation review, is acknowledged.
+
+For example, the contact-action task specified student-only actions after acceptance, preserved privacy and database behavior, required regression tests, and prohibited unrelated changes. This documentation task similarly restricts edits to documentation and requires actual test evidence. These constraints make suggested changes easier to review.
+
+AI-generated suggestions require checking against source code, local execution, automated tests and human review. Responsibility for understanding and submitting the project remains with the team. No private credentials or personal contact records should be supplied in prompts or published in evidence.
+
+## Project files and further documentation
+
+| Location | Contents |
+| --- | --- |
+| `app.py`, `routes.py`, `admin.py` | Application setup, member routes and administration |
+| `db.py`, `schema.sql`, `migrations.py` | SQLite operations, schema and migrations |
+| `profiles.py`, `mentorship.py` | Shared profile and request validation |
+| `templates/`, `static/` | Page templates, styles, icons and JavaScript |
+| `seed*.py`, `demo_profiles.py`, `enhance_demo_profiles.py` | Fictional demonstration data and maintenance |
+| `tests/` | Automated tests |
+| `docs/` | Feature guides, contributions and testing evidence |
+
+Further reading: [admin management](docs/admin-management.md), [directory and profiles](docs/alumni-profiles.md), [mentorship](docs/mentorship-enhancements.md), [route/data contract](docs/contract.md), and [evidence index](docs/test-evidence/README.md).
+
+## Deployment and limitations
+
+The previously documented deployment address is [AlumniConnect on Render](https://alumni-mentor-python.onrender.com); availability was not rechecked during this documentation review. The deployment configuration uses `pip install -r requirements.txt` and `gunicorn app:app --workers 1 --bind 0.0.0.0:$PORT`. Configure a stable `SECRET_KEY`, `SESSION_COOKIE_SECURE=true` for HTTPS, and persistent SQLite storage through `DATABASE_PATH` in the host's private settings. See [deployment notes](docs/admin-management.md#deployment).
+
+Keep local databases, environment files, passwords and secret values out of the public repository. Use fictional data in screenshots and remove credentials from captured output. Private sharing restricts what the application displays; it cannot prevent a recipient from copying information after receiving it.
+
+Directory matching and reports are intentionally simple and unpaginated. External photos, fonts, charts and contact applications depend on their hosts/browser. The application does not verify contact ownership or deliver messages. Persistent storage and backups are necessary to retain SQLite data across hosting restarts or redeployments. This is an educational prototype, not a production alumni service.

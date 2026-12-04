@@ -1,44 +1,49 @@
-# Shared contract
+# Shared route and data contract
 
-`app.py` creates the Flask app and injects a `SQLiteStore` into the existing routes and admin blueprint. Every POST requires a session CSRF token. Protected routes verify role, active status and session version from SQLite on each request. Password resets and activation changes revoke prior sessions.
+This reference describes current application behavior. See the [README](../README.md) for setup, [feature guides](../README.md#project-files-and-further-documentation) for user workflows, and [Testing and verification](testing.md) for evidence.
+
+`app.py` creates Flask and injects `SQLiteStore` into member routes and the admin blueprint. Normal POST requests require a session CSRF token. Protected routes check the account's role, activation and session version. Password resets and activation changes revoke prior sessions. Templates receive only `id`, `name` and `role` in the current-user context, not password hashes.
 
 ## Public and member routes
 
-- `/register` GET/POST: `name,email,password,role=student`; public alumni/admin registration is rejected.
-- `/login` GET/POST: `email,password`. Destinations are `/directory`, `/profile` and `/admin/` for student, alumni and admin respectively.
-- `/logout` POST.
-- `/directory` GET: signed-in active students, alumni and administrators; `name,industry,expertise,company,job_role,department,graduation_year,interest`. Results and keyword mentor suggestions include active alumni only.
-- `/alumni/<id>` GET: dedicated professional profile, with `section` selecting one of the seven panels. Active profiles are readable by signed-in members; inactive profiles are admin-only. Only owners/admins receive links to existing edit routes. Professional templates receive the `public_profile` allowlist, never account emails or hashes.
-- `/profile` GET/POST: alumni only, always the authenticated account. `section` selects one of `overview,education,work,skills,highlights,mentorship,links`. Forms contain the section's fields only. Role, account status, target ID and visibility consent are never accepted from these forms.
-- `/requests/new` POST: students submit `alumni_id,message`; active participants required. Standard form submissions retain the original redirect. The optional `X-Requested-With: XMLHttpRequest` response is JSON: HTTP 201 with `message,status,alumni_id,requests_url`, or HTTP 400 with a validation message. Both paths enforce identical authorization, CSRF and duplicate restrictions.
-- `/requests` GET: a member's own requests.
-- `/requests/<id>/status` POST: only the owning active alumnus may accept/reject a pending request.
-- `/reports` GET: existing aggregate participation report.
+| Route | Access and behavior |
+| --- | --- |
+| `/`, `/register`, `/login` | Public home; registration accepts students only. Login redirects students to `/directory`, alumni to `/profile`, admins to `/admin/`. |
+| `/logout` POST | Clears the session. |
+| `/directory` GET | Signed-in active members; filters: `name`, `industry`, `expertise`, `company`, `job_role`, `department`, `graduation_year`, `interest`. Active alumni only. |
+| `/alumni/<id>` GET | Professional profile; `section` selects one of seven panels. Inactive alumni are visible only to admins. Edit links appear for the owner/admin. |
+| `/profile` GET/POST | Alumni only, always the authenticated account. `section` is `overview`, `education`, `work`, `skills`, `highlights`, `mentorship` or `links`. Role, activation, target ID and visibility consent cannot be changed through these forms. |
+| `/requests/new` POST | Students submit `alumni_id`, required valid `purpose` and a 1-500 character `message`. Both participants must be active; duplicates are blocked. |
+| `/requests` GET | Participants' own requests; admins redirect to monitoring. Accepted shared details are participant-only; contact action buttons are student-only. Response uses `Cache-Control: no-store`. |
+| `/requests/<id>/status` POST | Receiving active alumnus only. Accept/decline a pending request once, or use `add_contacts=1` once for an accepted request lacking contacts. |
+| `/reports` GET | Signed-in active members; existing aggregate participation report. |
+
+Request creation normally redirects to `/requests`. With `X-Requested-With: XMLHttpRequest`, success is HTTP 201 JSON containing `message`, `status`, `alumni_id`, `requests_url`; validation failure is HTTP 400 JSON. The header grants no extra permission and both paths use the same validation/CSRF rules.
+
+Responses submit `status`, selected `methods` and the corresponding `shared_email`, `shared_whatsapp`, `shared_linkedin`, with optional `acceptance_message`. Declines use optional `rejection_reason` and `rejection_message`. The server validates the selected fields and expected current status. Pending/rejected view data excludes contacts; monitoring and exports exclude private response data. See the [mentorship guide](mentorship-enhancements.md).
 
 ## Admin routes
 
-All routes under `/admin` use blueprint-level server authorization.
+All `/admin` routes use blueprint-level server authorization for an active admin session.
 
-- `/admin/` GET: live overview.
-- `/admin/alumni` GET: `q,company,industry,department,batch,status` filters.
-- `/admin/alumni/add` GET/POST: five-step creation; identity and credentials required, professional fields optional.
-- `/admin/alumni/<id>` GET: admin profile preview.
-- `/admin/alumni/<id>/edit` GET/POST: one of the seven profile sections.
-- `/admin/students` GET: `q,department,batch,status` filters.
-- `/admin/users/<id>/status` POST: `active=0|1`; student/alumni accounts only.
-- `/admin/users/<id>/password` GET/POST: `password,confirm_password`; student/alumni accounts only, secure replacement and session revocation.
-- `/admin/requests` GET: read-only monitoring with `q,status` filters.
-- `/admin/reports` GET and `/admin/reports/export.csv` GET: charts and aggregate-only export.
-- `/admin/settings` GET/POST: administrator password change with `current_password,password,confirm_password`.
+| Route | Behavior |
+| --- | --- |
+| `/admin/` GET | Community counts, recent alumni and activity. |
+| `/admin/alumni` GET | Filters: `q`, `company`, `industry`, `department`, `batch`, `status`. |
+| `/admin/alumni/add` GET/POST | Five-step account/profile creation; name, email and matching valid passwords required. |
+| `/admin/alumni/<id>` GET | Admin profile preview, including inactive alumni. |
+| `/admin/alumni/<id>/edit` GET/POST | Edit one of the seven profile sections. |
+| `/admin/students` GET | Filters: `q`, `department`, `batch`, `status`. |
+| `/admin/users/<id>/status` POST | Activate/deactivate student/alumni with `active=0` or `1`; preserve history. |
+| `/admin/users/<id>/password` GET/POST | Replace student/alumni password using matching `password`, `confirm_password`; revoke sessions. |
+| `/admin/requests` GET | Read-only monitoring, filtered by `q` and `status`; no private shared contacts or response messages. |
+| `/admin/reports`, `/admin/reports/export.csv` GET | Analytics and aggregate-only CSV. |
+| `/admin/settings` GET/POST | Admin password change using `current_password`, `password`, `confirm_password`. |
 
-## Store and profiles
+## Storage and validation
 
-Existing methods remain available: `init_db`, `create_user`, `get_user`, `get_user_by_email`, `get_profile`, `search_alumni`, `suggest_mentors`, `create_request`, `list_requests`, `update_request_status`, `participation_report`. `save_profile(...,consent)` remains for the legacy seed/store interface only and maps its status to account activation. No web route exposes it.
+`SQLiteStore` provides account/profile creation and retrieval, search/suggestions, request creation/responses, account activation, password resets, monitoring and analytics. `create_alumni` creates account/profile atomically; `update_profile` merges a validated section. Account/searchable fields are relational; optional collections use JSON text in `alumni_profiles.details`. Relational values take precedence when reading profiles.
 
-New store methods: `create_alumni(data,password_hash)` atomically creates account/profile; `update_profile(id,data)` merges a validated section; `set_active(id,active)`; `reset_password(id,password_hash)`; `manage_users(role,filters)`; `monitor_requests(status,q)`; `admin_analytics()`.
+`save_profile(..., consent)` remains for legacy seed/store compatibility and maps consent to account activation. Current web forms do not expose it; admins control visibility. `create_request` defaults the purpose to Other for older scripts, while the web form requires an explicit purpose. Schema version 3 and repeatable migration are described in [admin operations](admin-management.md#database-backup-and-migration).
 
-`profiles.py` defines section fields, dynamic collection shapes, mentorship options and backend validation shared by admin creation and both profile editors. Searchable fields are relational. Optional structured profile collections are JSON text in `alumni_profiles.details`. `get_profile` merges them for editing, with relational fields taking precedence. `public_profile` separately allows only professional fields and sanitizes HTTP(S) URLs for directory/detail rendering. `search_alumni` retains the original first four arguments and adds `name,company,department`; it now returns expanded profile data. `suggest_mentors` scores ordinary keyword matches across professional fields. Database schema/migration details and setup commands are in [admin-management.md](admin-management.md).
-
-The current user template context exposes only `id,name,role`. Account lists and password reset templates never receive password hashes. All templates use Jinja autoescaping; browser previews construct text nodes rather than injecting profile HTML.
-
-Feature 2 UI, browser behavior, optional field shapes, privacy rules and verification: [alumni-profiles.md](alumni-profiles.md). No schema migration is added.
+`profiles.py` defines section fields, collections and validation. `public_profile` allows professional fields only, excludes login/private data and sanitizes URLs when reading. `mentorship.py` validates purposes, contact methods and response fields. SQL uses parameters, passwords are hashed, Jinja autoescapes text, and browser previews use text nodes. Password hashes are never supplied to account-list or reset templates.
