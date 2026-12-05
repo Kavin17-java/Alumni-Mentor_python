@@ -55,8 +55,16 @@ def create_app(config=None, store=None):
     @app.cli.command('create-admin')
     @click.option('--email', prompt=True, envvar='ADMIN_EMAIL')
     @click.option('--name', prompt=True, envvar='ADMIN_NAME')
-    def create_admin_command(email, name):
+    @click.option('--if-missing', is_flag=True, help='Keep an existing admin unchanged; safe to run at every startup.')
+    def create_admin_command(email, name, if_missing):
         """Create an admin; password comes from a hidden prompt or ADMIN_PASSWORD."""
+        if if_missing:
+            existing = store.get_user_by_email(email)
+            if existing:
+                if existing['role'] != 'admin':
+                    raise click.ClickException('This email belongs to a non-admin account. Choose a different ADMIN_EMAIL.')
+                click.echo('Administrator already exists. Existing account unchanged.')
+                return
         password = os.environ.get('ADMIN_PASSWORD')
         if password is None:
             password = click.prompt('Password', hide_input=True, confirmation_prompt=True)
